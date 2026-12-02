@@ -25,11 +25,14 @@ class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.canonicals, self.robots, self.refs, self.ids, self.og_urls = [], [], [], set(), []
+        self.duplicate_ids = set()
         self.feed(text)
 
     def handle_starttag(self, tag, pairs):
         attrs = dict(pairs)
         if attrs.get('id'):
+            if attrs['id'] in self.ids:
+                self.duplicate_ids.add(attrs['id'])
             self.ids.add(attrs['id'])
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonicals.append(attrs.get('href'))
@@ -37,9 +40,11 @@ class Page(HTMLParser):
             self.robots.append(attrs.get('content', ''))
         if tag == 'meta' and attrs.get('property') == 'og:url':
             self.og_urls.append(attrs.get('content'))
-        for key in ('href', 'src', 'action', 'data-src', 'data-screen-base'):
+        for key in ('href', 'src', 'poster', 'action', 'data-src', 'data-screen-base'):
             if attrs.get(key):
                 self.refs.append(attrs[key])
+        if attrs.get('srcset') and not attrs['srcset'].startswith('data:'):
+            self.refs.extend(item.strip().split()[0] for item in attrs['srcset'].split(',') if item.strip())
 
 
 def local_file(path):
@@ -60,6 +65,7 @@ def check_static():
     pages = {p: Page(p.read_text()) for p in files}
     refs_checked = 0
     for path, page in pages.items():
+        require(not page.duplicate_ids, f'{path.name}: duplicate IDs {sorted(page.duplicate_ids)}')
         if path.name == '404.html':
             require(any('noindex' in r for r in page.robots), '404 must be noindex')
             require(not page.canonicals, '404 must not canonicalize to the homepage')
@@ -91,10 +97,11 @@ def check_static():
     for source, target in MAPPINGS.items():
         require(ORIGIN + target in expected, f'{source}: target not canonical: {target}')
         require(target not in MAPPINGS, f'{source}: redirect chain')
-    for path in ROOT.glob('assets/css/*.css'):
+    for path in list(ROOT.glob('assets/css/*.css')) + list(ROOT.glob('static/*.css')):
         for ref in re.findall(r'url\([\"\']?([^\)\"\']+)', path.read_text()):
             if not urlsplit(ref).scheme:
-                require((path.parent / ref).resolve().is_file(), f'{path.name}: missing CSS asset {ref}')
+                file = local_file(urlsplit(ref).path) if ref.startswith('/') else path.parent / urlsplit(ref).path
+                require(file.resolve().is_file(), f'{path.name}: missing CSS asset {ref}')
     print(f'PASS: {len(expected)} canonical sitemap pages, {refs_checked} references, '
           f'{len(MAPPINGS)} redirect mappings, robots.txt and 404 metadata.')
     return urls

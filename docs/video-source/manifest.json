@@ -1,0 +1,149 @@
+{
+  "format_version": 1,
+  "part_size_limit": 6291456,
+  "source": "Original media supplied with the approved Crenex v23 website; byte-preserving split.",
+  "files": [
+    {
+      "target": "/media/coworking-v5.mp4",
+      "bytes": 18880576,
+      "sha256": "3dea35701b3c4a851ac9603f4e980fb2b73089de58c3a3c666aaaf5243b9e042",
+      "parts": [
+        {
+          "file": "coworking-v5.mp4.part-001.bin",
+          "bytes": 6291456,
+          "sha256": "478eb397bfb99f5c0797bb88431dec2675b66b77fe43c3d3402a735bb6ef806a"
+        },
+        {
+          "file": "coworking-v5.mp4.part-002.bin",
+          "bytes": 6291456,
+          "sha256": "45aa87a2670c78c7ee1a7fcf68506858b7f63c4c216d2a0b51d0736a494df938"
+        },
+        {
+          "file": "coworking-v5.mp4.part-003.bin",
+          "bytes": 6291456,
+          "sha256": "2f873bdc1690a59ba93732598a18902f62874dc62b3559899e2d1a9a62daee0c"
+        },
+        {
+          "file": "coworking-v5.mp4.part-004.bin",
+          "bytes": 6208,
+          "sha256": "49480a130861519ae6336c20b54af2676e8e994b3d758b20d30264f252ffb0ff"
+        }
+      ]
+    },
+    {
+      "target": "/media/data-centres-v1.mp4",
+      "bytes": 18145582,
+      "sha256": "664d8e232e325cbb995a9443e558d50a12128e56af7df020da853235bf93eec3",
+      "parts": [
+        {
+          "file": "data-centres-v1.mp4.part-001.bin",
+          "bytes": 6291456,
+          "sha256": "ae772390b17082bd10a98b3b1129c5eaef19379059e9329f35a7f5dd5c1e5301"
+        },
+        {
+          "file": "data-centres-v1.mp4.part-002.bin",
+          "bytes": 6291456,
+          "sha256": "d2af38749f5159e63499f80a1414f8b8a6d8d889144bd4eb1f393c51f6005aab"
+        },
+        {
+          "file": "data-centres-v1.mp4.part-003.bin",
+          "bytes": 5562670,
+          "sha256": "bc4a95a07b12f183f4c6a1982d977ddc65485103e6c2f6508dad6c0b8de163a0"
+        }
+      ]
+    },
+    {
+      "target": "/media/gpu-v1.mp4",
+      "bytes": 14532481,
+      "sha256": "82949df8b907b21ee89472ce150918504e70a4ba29d0d315d1703de5933f55d8",
+      "parts": [
+        {
+          "file": "gpu-v1.mp4.part-001.bin",
+          "bytes": 6291456,
+          "sha256": "45dd0a8a847fbdb665bf5b921c1fa6cda091e374d908346defa49604758d894a"
+        },
+        {
+          "file": "gpu-v1.mp4.part-002.bin",
+          "bytes": 6291456,
+          "sha256": "8ba90c9b9bf1f0a63fa451266bea41195234303d010fe5e6f21ddbc09e6d7c11"
+        },
+        {
+          "file": "gpu-v1.mp4.part-003.bin",
+          "bytes": 1949569,
+          "sha256": "65b8a559b8e9e169ba82480f1a5232af816e6445223080cb6c727398caaf87ce"
+        }
+      ]
+    },
+    {
+      "target": "/media/home-v9.mp4",
+      "bytes": 21688691,
+      "sha256": "4a83b51dd1b2a25cbfb7b3d2cdf95978473787cecf257089405e526f1bca1258",
+      "parts": [
+        {
+          "file": "home-v9.mp4.part-001.bin",
+          "bytes": 6291456,
+          "sha256": "2953ee50b0fff014bd997f143b85c6938f04905a4c2b7b8b8f3aeeb8007b70d6"
+        },
+        {
+          "file": "home-v9.mp4.part-002.bin",
+          "bytes": 6291456,
+          "sha256": "434dad1a294ac0f89c81d3f1b759b6ff5833974319da21dd22b39a9286ca9cfe"
+        },
+        {
+          "file": "home-v9.mp4.part-003.bin",
+          "bytes": 6291456,
+          "sha256": "7b7c4497b0c8b21e7f68e4e7c5d7c7152038fc8ac9ed6b6b51a6aefea40816ee"
+        },
+        {
+          "file": "home-v9.mp4.part-004.bin",
+          "bytes": 2814323,
+          "sha256": "e7eacdc2b6c0b7af41e12fcaecfe5ecffb56a5ad574b83c0bc02318926a2fb10"
+        }
+      ]
+    },
+    {
+      "target": "/media/marinas-v5.mp4",
+      "bytes": 15902287,
+      "sha256": "8a00a44b261ec5151b4c7e27a08369eca740bedc29f799ace216764b14eeaaaf",
+      "parts": [
+        {
+          "file": "marinas-v5.mp4.part-001.bin",
+          "bytes": 6291456,
+          "sha256": "d97f64b155669ba3ef0710a981cb641be5e4a9115c144e825d4fd6b3e3cfa693"
+        },
+        {
+          "file": "marinas-v5.mp4.part-002.bin",
+          "bytes": 6291456,
+          "sha256": "ad3c5cb7e4c22e688b3b6430e070c6320eb106fae7bf684481acfb7c599b2ed5"
+        },
+        {
+          "file": "marinas-v5.mp4.part-003.bin",
+          "bytes": 3319375,
+          "sha256": "42a380f7daa9ca1e8492f5bcfc4c386d74de72d16ccb2308dc25ac72a51c6b95"
+        }
+      ]
+    },
+    {
+      "target": "/media/specialty-leasing-v5.mp4",
+      "bytes": 16663115,
+      "sha256": "15af328b47561b2c3d7eee9446bbae2a03f9a7effd598a23c73f071511d039df",
+      "parts": [
+        {
+          "file": "specialty-leasing-v5.mp4.part-001.bin",
+          "bytes": 6291456,
+          "sha256": "c468857e5fd1e1d5a1fedac09fe010d7df69fbd4562c17a932fe15c5cb5ee5b5"
+        },
+        {
+          "file": "specialty-leasing-v5.mp4.part-002.bin",
+          "bytes": 6291456,
+          "sha256": "07c0e21e5388fdd774c6fcba3fe8121d11df8b560bf5275299f909e7bf734dac"
+        },
+        {
+          "file": "specialty-leasing-v5.mp4.part-003.bin",
+          "bytes": 4080203,
+          "sha256": "0a98e5d587c47c5da710350737ae0b86ea043f41082f1ff1930ff7e757023000"
+        }
+      ]
+    }
+  ]
+}
