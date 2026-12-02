@@ -1,63 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>AI for Short-Term Leasing Operations | Crenex</title>
-<meta name="description" content="Use AI assistance with your Crenex leasing data to explore operational questions, support reporting and prepare repetitive drafts with review controls."/>
-<meta name="robots" content="index,follow,max-image-preview:large"/><meta name="author" content="Crenex"/><meta name="theme-color" content="#0a0d12"/>
-<link rel="canonical" href="https://crenex.io/ai-agent.html"/>
-<meta property="og:type" content="website"/><meta property="og:site_name" content="Crenex"/><meta property="og:title" content="Crenex Assist | AI for Short-Term Leasing Operations"/><meta property="og:description" content="AI-assisted operational questions, reporting and drafting grounded in your Crenex data."/><meta property="og:url" content="https://crenex.io/ai-agent.html"/><meta property="og:image" content="https://crenex.io/assets/brand/crenex-social-card.jpg"/><meta property="og:image:alt" content="Crenex short-term leasing platform dashboard"/>
-<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Crenex Assist | AI for Leasing Operations"/><meta name="twitter:description" content="Context-aware assistance with human review."/><meta name="twitter:image" content="https://crenex.io/assets/brand/crenex-social-card.jpg"/>
-<link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin/>
-<link rel="icon" href="/assets/brand/crenex-mark-electric.svg" type="image/svg+xml"/><link rel="stylesheet" href="/assets/css/styles.css"/><link rel="stylesheet" href="/assets/css/measurement.css?v=20260927-2"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0a0d12">
+<title>AI Automation for Sales, Contracts &amp; Billing | Crenex</title>
+<meta name="description" content="Add Crenex AI to automate enquiry replies, follow-ups, proposals and routine contract and billing steps, with your team handling exceptions.">
+<link rel="canonical" href="https://crenex.io/ai-agent.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crenex">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="AI Automation for Sales, Contracts &amp; Billing | Crenex">
+<meta property="og:description" content="Add Crenex AI to automate enquiry replies, follow-ups, proposals and routine contract and billing steps, with your team handling exceptions.">
+<meta property="og:url" content="https://crenex.io/ai-agent.html">
+<meta property="og:image" content="https://crenex.io/assets/brand/crenex-social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crenex platform preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Automation for Sales, Contracts &amp; Billing | Crenex">
+<meta name="twitter:description" content="Add Crenex AI to automate enquiry replies, follow-ups, proposals and routine contract and billing steps, with your team handling exceptions.">
+<meta name="twitter:image" content="https://crenex.io/assets/brand/crenex-social-card.jpg">
+<meta name="twitter:image:alt" content="Crenex platform preview">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://crenex.io/ai-agent.html#webpage",
+      "url": "https://crenex.io/ai-agent.html",
+      "name": "AI Automation for Sales, Contracts & Billing | Crenex",
+      "description": "Add Crenex AI to automate enquiry replies, follow-ups, proposals and routine contract and billing steps, with your team handling exceptions.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://crenex.io/#website"
+      },
+      "publisher": {
+        "@id": "https://crenex.io/#organization"
+      },
+      "breadcrumb": {
+        "@id": "https://crenex.io/ai-agent.html#breadcrumb"
+      },
+      "about": {
+        "@id": "https://crenex.io/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://crenex.io/ai-agent.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://crenex.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Crenex AI",
+          "item": "https://crenex.io/ai-agent.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="/assets/cfcabc415287f2107d66.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/crenex.css?v=20261202-1">
+<link rel="stylesheet" href="/assets/css/measurement.css?v=20260927-2">
+<script defer src="/static/art.js?v=20261202-1"></script>
+<script defer src="/static/data.js?v=20261202-1"></script>
+<script defer src="/static/app.js?v=20261202-1"></script>
+<script defer src="/assets/js/analytics.js?v=20260927-1"></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="container header-shell">
-  <a class="brand" href="/" aria-label="Crenex home"><span class="brand-mark"><img src="/assets/brand/crenex-logo-ink.svg" alt="Crenex" width="126" height="26"/></span></a>
-  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>Menu</button>
-  <nav class="site-nav" id="site-nav" aria-label="Main navigation"><div class="nav-links"><a href="/platform.html">Platform</a><a href="/workflow.html">Operations</a><a href="/listing.html">Listing</a><a href="/ai-agent.html">AI</a><a href="/industries.html">Use cases</a><a href="/customers.html">Customers</a><a href="/mri-integration.html">MRI</a></div><div class="nav-actions"><a class="btn btn-primary" href="/demo.html">Book a demo</a></div></nav>
-</div></header>
-<main id="main">
-  <section class="page-hero"><div class="container page-hero-inner real-page-hero">
-    <div><p class="eyebrow">Crenex Assist</p><h1>AI assistance grounded in your leasing data.</h1><p class="lead">Ask operational questions, explore performance and support repetitive drafting from the information already held in Crenex.</p><div class="button-row"><a class="btn btn-primary" href="/demo.html">Discuss your use case</a><a class="btn btn-secondary" href="/platform.html">Explore platform</a></div><p class="fact-note" style="margin-top:28px">Crenex Assist features and available actions depend on customer configuration, data sources and agreed review controls.</p></div>
-    <figure class="exact-screen exact-screen--hero" aria-label="Crenex Assist preview"><span class="exact-screen-badge">Crenex OS</span><div class="exact-screen-viewport exact-screen-viewport--shot"><img class="exact-tour-image" src="/assets/screens/dashboard.png" alt="Crenex OS dashboard with contextual operational guidance" width="1366" height="840" decoding="async" fetchpriority="high"/></div><figcaption><strong>Crenex Assist</strong><span>Context-aware assistance alongside live leasing data</span></figcaption></figure>
-  </div></section>
-
-  <section class="page-section"><div class="container two-col">
-    <div class="copy-col"><p class="eyebrow">Where it can help</p><h2>Start with your own Crenex context.</h2><p class="lead">The useful difference is not a generic chat window. It is access to the assets, bookings, dates, rates and performance data your team already manages.</p></div>
-    <div class="line-grid">
-      <div class="line-item"><b>01</b><div><h3>Operational Q&amp;A</h3><p>Ask questions about requests, bookings, assets or performance using natural language.</p></div></div>
-      <div class="line-item"><b>02</b><div><h3>Reporting support</h3><p>Explore portfolio data and prepare views for a specific operational question.</p></div></div>
-      <div class="line-item"><b>03</b><div><h3>Drafting assistance</h3><p>Support emails, summaries or documents using approved data and templates.</p></div></div>
-      <div class="line-item"><b>04</b><div><h3>Pricing context</h3><p>Use the available asset, date, duration and booking history as context for review.</p></div></div>
-      <div class="line-item"><b>05</b><div><h3>Multilingual access</h3><p>Help distributed teams work with the same operational information across languages.</p></div></div>
-      <div class="line-item"><b>06</b><div><h3>Human review</h3><p>Keep people responsible for approving any external response or operational change.</p></div></div>
+<!--PAGE-->
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="Crenex home"><img src="/assets/206bca83714cbfe810e3.svg" alt="Crenex" width="107" height="22"></a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-solutions">Solutions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="menu" id="menu-solutions"><a class="v-sl" href="/specialty-leasing.html"><img src="/assets/scene-sl-s.jpg" alt="" loading="lazy"><b>Specialty Leasing</b><span>Pop-ups, kiosks, activations and media</span></a><a class="v-dc" href="/data-centres.html"><img src="/assets/scene-dc-s.jpg" alt="" loading="lazy"><b>Data Centres</b><span>Racks, power commitments and services</span></a><a class="v-gp" href="/gpu-infrastructure.html"><img src="/assets/scene-gp-s.jpg" alt="" loading="lazy"><b>GPU Infrastructure</b><span>Reserved capacity, storage and support</span></a><a class="v-cw" href="/coworking.html"><img src="/assets/scene-cw-s.jpg" alt="" loading="lazy"><b>Coworking</b><span>Offices, desks and meeting rooms</span></a><a class="v-ma" href="/marinas.html"><img src="/assets/scene-ma-s.jpg" alt="" loading="lazy"><b>Marinas</b><span>Berths, vessels, stays and services</span></a><a class="menu-other" href="/other-operations.html"><b>Other operations</b><span>Configure Crenex around the way your business sells</span></a></div></div>
+      <a href="/ai-agent.html" aria-current="page">Crenex AI</a>
+      <a href="/integrations.html">Integrations</a>
+      <a href="/customers.html">Customers</a>
+      <a class="btn btn-primary" href="/demo.html">Book a demo</a>
+    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav"><span>Menu</span></button>
+  </div>
+  <div class="mobile-nav" id="mobile-nav">
+    <ul>
+      <li class="sub">Solutions</li><li><a class="v-sl" href="/specialty-leasing.html"><i></i>Specialty Leasing</a></li><li><a class="v-dc" href="/data-centres.html"><i></i>Data Centres</a></li><li><a class="v-gp" href="/gpu-infrastructure.html"><i></i>GPU Infrastructure</a></li><li><a class="v-cw" href="/coworking.html"><i></i>Coworking</a></li><li><a class="v-ma" href="/marinas.html"><i></i>Marinas</a></li><li><a href="/other-operations.html"><i style="background:none;border:1.5px dashed #8b98ac"></i>Other operations</a></li>
+      <li class="sub">Product</li>
+      <li><a href="/#how">How Crenex works</a></li>
+      <li><a href="/ai-agent.html">Crenex AI</a></li>
+      <li><a href="/integrations.html">Integrations</a></li>
+      <li><a href="/customers.html">Customers</a></li>
+      <li><a class="btn btn-primary" href="/demo.html">Book a demo</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main"><span class="alias" id="main-content"></span>
+<section class="ph dark">
+  <div class="wrap ph-grid">
+    <div class="ph-copy"><span class="kicker">Crenex AI</span><h1>Automate the routine work. Give your team time back.</h1>
+      <p class="lede">Crenex AI is an additional product for Crenex Platform. It replies to enquiries, asks for missing details, prepares proposals, follows up and moves agreements and charges forward, so your team can spend its time on the exceptions and on new opportunities.</p>
+      <div class="actions"><a class="btn btn-primary" href="/demo.html?interest=automation">Book an AI demo</a><a class="btn btn-ghost" href="#impact">See the impact</a></div>
+      <p class="note">Crenex Platform is a complete product on its own. Crenex AI is for teams ready to automate more of the work.</p></div>
+    <div class="ai-live" role="group" aria-label="Illustrative example of a morning with Crenex AI">
+        <div class="orb"><span class="orb-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><q>What needs my attention today?</q><span class="wave" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></span></div>
+        <ul class="feed" data-feed><li style="--i:0"><time>08:12</time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Replied to a new enquiry with availability and terms</span><small>Leads</small></li><li style="--i:1"><time>08:40</time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Asked a customer for the missing start date</span><small>Leads</small></li><li style="--i:2"><time>09:05</time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Prepared and sent an offer from your pricing rules</span><small>Price Manager</small></li><li style="--i:3"><time>10:20</time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Followed up an agreement until it was signed</span><small>Agreements</small></li><li style="--i:4"><time>11:02</time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Scheduled the charges and a payment reminder</span><small>Billing</small></li></ul>
+        <div class="left"><span class="who who--team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Your team</span><p><b>Left for your team: one decision</b>A customer asked for a notice period outside your standard terms. You answer by voice; Crenex AI continues with the agreement.</p></div>
+      </div>
+  </div>
+</section>
+<section class="sec light" id="impact">
+  <div class="wrap"><span class="alias" id="business-impact"></span><span class="alias" id="impact-title"></span>
+    <div class="sec-head"><div><span class="kicker">Impact</span><h2>What changes in your P&amp;L.</h2></div><p class="lede">Switch between Crenex Platform alone and with Crenex AI to see how much routine work comes off your team&rsquo;s week.</p></div>
+    <div class="week" data-week data-state="0">
+  <div class="week-wrap">
+    <div class="week-fig">
+      <strong data-week-num>0%</strong>
+      <span data-week-lbl>of your team&rsquo;s routine commercial work, freed</span>
+      <p>Measured as equivalent team capacity (FTE). It is time your people can put into customers, pricing and new business.</p>
     </div>
-  </div></section>
-
-  <section class="section tour"><div class="container">
-    <div class="section-header"><div><p class="eyebrow">Data sources</p><h2>The assistant is only as useful as its context.</h2></div><p class="lead">A deployment can be scoped to the Crenex data and approved materials required for the use case.</p></div>
-    <div class="feature-cards">
-      <article class="feature-card"><h3>Operational data</h3><p>Requests, bookings, contracts, transaction context and operational status.</p></article>
-      <article class="feature-card"><h3>Listing data</h3><p>Spaces, images, availability, pricing information and captured enquiries.</p></article>
-      <article class="feature-card"><h3>Approved material</h3><p>Templates, procedures and other documents selected for the deployment.</p></article>
+    <div>
+      <div class="seg" role="group" aria-label="Compare"><button type="button" data-week-state="0" aria-pressed="true">Before Crenex</button><button type="button" data-week-state="1" aria-pressed="false">Crenex Platform</button><button type="button" data-week-state="2" data-ai aria-pressed="false">With Crenex AI</button></div>
+      <div class="week-grid" aria-hidden="true"><b>Mon</b><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i><i style="--d:5"></i><i style="--d:6"></i><i style="--d:7"></i><b>Tue</b><i style="--d:8"></i><i style="--d:9"></i><i style="--d:10"></i><i style="--d:11"></i><i style="--d:12"></i><i style="--d:13"></i><i style="--d:14"></i><i style="--d:15"></i><b>Wed</b><i style="--d:16"></i><i style="--d:17"></i><i style="--d:18"></i><i style="--d:19"></i><i style="--d:20"></i><i style="--d:21"></i><i style="--d:22"></i><i style="--d:23"></i><b>Thu</b><i style="--d:24"></i><i style="--d:25"></i><i style="--d:26"></i><i style="--d:27"></i><i style="--d:28"></i><i style="--d:29"></i><i style="--d:30"></i><i style="--d:31"></i><b>Fri</b><i style="--d:32"></i><i style="--d:33"></i><i style="--d:34"></i><i style="--d:35"></i><i style="--d:36"></i><i style="--d:37"></i><i style="--d:38"></i><i style="--d:39"></i></div>
+      <p class="week-legend"><span>Routine commercial work</span><span>Freed for customers and growth</span></p>
     </div>
-    <figure class="exact-screen exact-screen--wide" style="margin-top:42px" aria-label="Performance workspace preview"><span class="exact-screen-badge">Crenex OS</span><div class="exact-screen-viewport exact-screen-viewport--shot"><img class="exact-tour-image" src="/assets/screens/performance.png" alt="Crenex OS performance workspace" width="1366" height="840" loading="lazy" decoding="async"/></div><figcaption><strong>Performance</strong><span>Operational context available to assisted questions</span></figcaption></figure>
-  </div></section>
-
-  <section class="section proof"><div class="container split-flow">
-    <div class="split-copy"><p class="eyebrow">Practical controls</p><h2>Define what the assistant may read, draft and suggest.</h2><p class="lead">AI should be introduced around a clear operational use case—not as a separate promise disconnected from the platform.</p></div>
-    <div class="proof-table"><div><b>Scope</b><span>Choose the data, documents and workflow context available to the module.</span></div><div><b>Permissions</b><span>Respect the access model configured for the deployment.</span></div><div><b>Review</b><span>Require a person to review outputs before external or operational use.</span></div><div><b>Rollout</b><span>Start with a defined question set and expand after testing the results.</span></div></div>
-  </div></section>
+  </div>
+</div>
+    <div class="trio" style="margin-top:clamp(64px,8vw,110px)">
+      <div><small>Revenue</small><h3>More opportunities progressed</h3><p>Track response times, opportunities progressed, conversion and repeat business to understand the contribution to sales.</p></div>
+      <div><small>Operating cost</small><h3>Less work per customer</h3><p>Measure time spent on routine commercial tasks and the cost of handling each enquiry, agreement or account.</p></div>
+      <div><small>Team capacity</small><h3>A clearer view of FTE needs</h3><p>Translate hours saved into FTE capacity. See where your team can take on more business and where hiring is needed.</p></div>
+    </div>
+    <p class="note" style="margin-top:28px">Released capacity creates room to grow. Actual cost savings depend on how you use that capacity and manage staffing.</p>
+  </div>
+</section>
+<section class="sec dark" id="assist">
+  <div class="wrap"><span class="alias" id="example"></span>
+    <div class="sec-head"><div><span class="kicker">In practice</span><h2>Crenex AI keeps the work moving.</h2></div><p class="lede">An enquiry arrives. Capacity becomes available. A customer changes their plans. Crenex AI responds, updates the opportunity and takes the next step.</p></div>
+    <div class="modes"><div class="mode"><div><span class="kicker">Handle incoming demand</span><h3>Turn an enquiry into a signed agreement.</h3><p class="lede">Crenex AI asks the right questions, checks availability and rates, and takes the customer from first response to a confirmed booking.</p><p class="mode-q"><small>The customer asks</small>“We need a space for a launch. Can you help us find the right dates?”</p></div><ul class="seqx"><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Enquiry qualified</b><span>Crenex checks the space, dates and requirements, then asks the customer for any missing details.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Terms calculated</b><span>The offer is calculated from availability, rates and your rules. Exceptions go to the right approver.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Agreement sent</b><span>Once the terms are authorised, Crenex sends the agreement and follows up until it is signed.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Booking confirmed</b><span>The signed terms carry into the booking, documents and next operational steps.</span></div></li></ul></div><div class="mode"><div><span class="kicker">Create new opportunities</span><h3>Put available inventory to work.</h3><p class="lede">Crenex AI matches available space or capacity to suitable prospects, starts outreach and follows the conversation as the customer’s requirements change.</p><p class="mode-q"><small>The opportunity to act</small>Available capacity, a target customer and approved terms.</p></div><ul class="seqx"><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Opportunity identified</b><span>Available dates and demand signals reveal an offer worth taking to market.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Conversation started</b><span>Crenex approaches relevant brands or customers with an offer that follows your outreach rules.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Conversation adapted</b><span>When timing changes, Crenex proposes alternatives using your availability, rates and conditions.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Agreement completed</b><span>Accepted terms become an agreement, followed through to signature and booking.</span></div></li></ul></div><div class="mode"><div><span class="kicker">Direct by voice</span><h3>Make the decision. Crenex does the follow-through.</h3><p class="lede">Ask for a briefing, change a priority or approve an exception by voice. Crenex records your instruction and acts on it.</p><p class="mode-q"><small>You say</small>“Brief me on today, then approve the revised offer.”</p></div><ul class="seqx"><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Decision recorded</b><span>The approved exception is attached to this customer and agreement.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Revised agreement sent</b><span>Crenex applies the authorised terms and continues the signature workflow.</span></div></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><div><b>Follow-through continues</b><span>Crenex follows the agreement to confirmation, then prepares billing from the signed terms.</span></div></li></ul></div></div>
+    <p class="note" style="margin-top:48px">Example workflows. Your rules, permissions and approvals govern every action.</p>
+  </div>
+</section>
+<section class="sec paper" id="today">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="kicker">Context</span><h2>The information behind every action.</h2></div><p class="lede">Crenex AI works from what Crenex Platform already holds.</p></div>
+    <div class="trio"><div><small>What you offer</small><h3>Your offer</h3><p>Inventory, availability and services define what Crenex AI can offer.</p></div><div><small>Who you work with</small><h3>Your relationships</h3><p>Customer history, requirements and conversation details shape the next response.</p></div><div><small>How you sell</small><h3>Your commercial rules</h3><p>Rates, terms and approval limits govern the next action.</p></div></div>
+  </div>
+</section>
+<section class="sec light v-cx" id="controls">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="kicker">Control</span><h2>You decide how far automation goes.</h2></div><p class="lede">Set what Crenex AI can do, where approval is needed and who decides. Routine work moves forward within those boundaries. <a class="link" href="/trust.html">Roles, permissions and approvals</a></p></div>
+    <ol class="flow" style="--n:3"><li><b>Define the playbook</b><p>Set the offer, customer fit, pricing ranges, terms and communication rules.</p></li><li><b>Let routine work run</b><p>A customer response, signed agreement or approved charge triggers the next authorised step.</p></li><li><b>Decide on exceptions</b><p>Crenex brings the details, records your decision and completes the next steps.</p></li></ol>
+  </div>
+</section>
+<section class="sec paper" id="industries">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="kicker">By industry</span><h2>Crenex AI in your industry.</h2></div><p class="lede">The same automation, directed in the language of your operation.</p></div>
+    <ul class="qline">
+      <li class="v-sl"><small><a class="link" style="color:var(--vi)" href="/specialty-leasing.html#ai">Specialty Leasing</a></small><q>Fill next month’s pop-up availability using our approved rates.</q><p>Brands matched and contacted, licences signed, charges passed to finance.</p></li>
+      <li class="v-dc"><small><a class="link" style="color:var(--vi)" href="/data-centres.html#ai">Data Centres</a></small><q>Follow up the cross-connect request and prepare the approved charges.</q><p>Service details and PO collected, approval recorded, charges prepared.</p></li>
+      <li class="v-gp"><small><a class="link" style="color:var(--vi)" href="/gpu-infrastructure.html#ai">GPU Infrastructure</a></small><q>Confirm the capacity, dates and support they need.</q><p>Requirements collected, proposals followed, renewals flagged in time.</p></li>
+      <li class="v-cw"><small><a class="link" style="color:var(--vi)" href="/coworking.html#ai">Coworking</a></small><q>Handle standard membership changes.</q><p>Teams matched to space, memberships signed, charges updated by date.</p></li>
+      <li class="v-ma"><small><a class="link" style="color:var(--vi)" href="/marinas.html#ai">Marinas</a></small><q>Fill our seasonal berths through to agreements and fees.</q><p>Vessel details collected, stay agreements signed, fees scheduled.</p></li>
+    </ul>
+  </div>
+</section>
+<section class="cta-x" id="book">
+  <div class="cta-bg" aria-hidden="true"><img src="/assets/scene-sl-s.jpg" alt="" loading="lazy"><img src="/assets/scene-dc-s.jpg" alt="" loading="lazy"><img src="/assets/scene-gp-s.jpg" alt="" loading="lazy"><img src="/assets/scene-cw-s.jpg" alt="" loading="lazy"><img src="/assets/scene-ma-s.jpg" alt="" loading="lazy"></div>
+  <div class="wrap cta-in">
+    <div><h2>See Crenex AI with your workflow.</h2><p class="lede">Follow a customer from first enquiry to revenue, with your team&rsquo;s rules, approvals and systems in place.</p><div class="actions"><a class="btn btn-primary" href="/demo.html?interest=automation">Book an AI demo</a><a class="btn btn-ghost" href="/#how">How Crenex works</a></div></div>
+    <ul class="ticks" aria-label="What we cover"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Your offer and pricing ranges</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Where approvals belong, and who decides</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Voice briefings and decisions</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>The work Crenex AI carries through</span></li></ul>
+  </div>
+</section>
 </main>
-<section class="footer-cta section-tight"><div class="container"><div><p class="eyebrow">A specific AI use case</p><h2>Show us the question your team repeats every week.</h2><p>We’ll assess the Crenex data and controls needed to support it.</p></div><div class="button-row"><a class="btn btn-ghost" href="/trust.html">Security &amp; access</a><a class="btn btn-secondary" href="/demo.html">Book a demo</a></div></div></section>
-<footer class="site-footer"><div class="container footer-grid">
-  <div><a class="footer-logo" href="/"><img src="/assets/brand/crenex-logo-light.svg" alt="Crenex" width="120" height="25"/></a><p>Short-term and specialty leasing software for multi-asset real estate portfolios.</p></div>
-  <div class="footer-col"><h4>Product</h4><a href="/platform.html">Platform</a><a href="/workflow.html">Leasing Operations</a><a href="/listing.html">Listing</a><a href="/ai-agent.html">Crenex Assist</a><a href="/roi-calculator.html">ROI calculator</a></div>
-  <div class="footer-col"><h4>Company</h4><a href="/customers.html">Customers</a><a href="/industries.html">Use cases</a><a href="/blog.html">Blog</a><a href="/trust.html">Security &amp; access</a><a class="footer-partner" href="/mri-integration.html">MRI partnership</a></div>
-  <div class="footer-col"><h4>Contact &amp; legal</h4><a href="/demo.html">Book a demo</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-and-conditions.html">Terms &amp; Conditions</a></div>
-</div><div class="container footer-bottom"><span>© 2026 Crenex. All rights reserved.</span><span>MRI Software Partner &amp; Reseller</span></div></footer>
-<script src="/assets/js/analytics.js?v=20260927-1"></script>
-<script src="/assets/js/app.js?v=20260927-1"></script>
-</body></html>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><img src="/assets/206bca83714cbfe810e3.svg" alt="Crenex" width="107" height="22"><p>Crenex Platform runs how you sell, contract and bill. Crenex AI automates the routine work in between.</p></div>
+      <div><h4>Product</h4><ul><li><a href="/#how">How Crenex works</a></li><li><a href="/listing.html">Crenex Listing</a></li><li><a href="/ai-agent.html">Crenex AI</a></li><li><a href="/platform.html#crenex-insights">Crenex Insights</a></li><li><a href="/listing.html#crenex-cms">Crenex CMS</a></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/#workflow">See Crenex in action</a></li>
+<li><a href="/platform.html">Product overview</a></li>
+<li><a href="/workflow.html">Workflow</a></li>
+<li><a href="/roi-calculator.html">ROI calculator</a></li></ul></div>
+      <div><h4>Solutions</h4><ul><li><a href="/specialty-leasing.html">Specialty Leasing</a></li><li><a href="/data-centres.html">Data Centres</a></li><li><a href="/gpu-infrastructure.html">GPU Infrastructure</a></li><li><a href="/coworking.html">Coworking</a></li><li><a href="/marinas.html">Marinas</a></li><li><a href="/other-operations.html">Other operations</a></li>
+<li><a href="/industries.html">Explore all solutions</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="/customers.html">Customers</a></li><li><a href="/mri-integration.html">MRI partnership</a></li><li><a href="/trust.html">Security &amp; access</a></li><li><a href="/demo.html">Book a demo</a></li><li><a href="/blog.html">Blog</a></li><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/terms-and-conditions.html">Terms &amp; Conditions</a></li></ul></div>
+    </div>
+    <div class="foot-base footer-bottom"><span>&copy; 2026 Crenex. All rights reserved.</span><span>MRI Software Partner &amp; Reseller</span></div>
+  </div>
+</footer>
+<!--/PAGE-->
+</body>
+</html>
