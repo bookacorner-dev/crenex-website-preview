@@ -33,13 +33,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # El deploy no puede adelantarse al workflow de SEO independiente.
+      - name: Validate release before publishing
+        run: |
+          python3 docs/assemble_media.py
+          python3 docs/check_seo.py
+          python3 docs/check_release.py
+          for file in assets/js/*.js static/*.js; do node --check "$file"; done
+          node --test docs/check_demo_measurement.cjs
+
       - name: Armar bundle desplegable (strip archivos repo-only)
         run: |
           mkdir -p "$BUNDLE_DIR"
           rsync -a \
             --exclude '.git' \
+            --exclude '.gitignore' \
             --exclude '.github' \
             --exclude '.claude' \
+            --exclude '.openai' \
+            --exclude 'node_modules' \
+            --exclude '__pycache__' \
             --exclude 'docs' \
             --exclude 'README.md' \
             --exclude "$BUNDLE_DIR" \

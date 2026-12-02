@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "production_source_commit": "741c7692c9ea6b2aa12e455b357b93c5ea5ef928",
+  "purpose": "Production URL/blog/asset preservation plus the reviewed Claude launch contract. Do not regenerate to conceal a regression.",
+  "snapshot_method": "URL set and raw blog regions/assets read with git show 741c769:path; regions() in check_release.py defines the byte hashes.",
+  "intentional_updates": [],
+  "canonical_urls": [
+    "https://crenex.io/",
+    "https://crenex.io/platform.html",
+    "https://crenex.io/workflow.html",
+    "https://crenex.io/listing.html",
+    "https://crenex.io/ai-agent.html",
+    "https://crenex.io/industries.html",
+    "https://crenex.io/customers.html",
+    "https://crenex.io/roi-calculator.html",
+    "https://crenex.io/mri-integration.html",
+    "https://crenex.io/blog.html",
+    "https://crenex.io/blog/specialty-leasing-in-the-u-s-2026.html",
+    "https://crenex.io/blog/casual-mall-leasing-in-australia-2026.html",
+    "https://crenex.io/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management.html",
+    "https://crenex.io/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html",
+    "https://crenex.io/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers.html",
+    "https://crenex.io/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation.html",
+    "https://crenex.io/trust.html",
+    "https://crenex.io/demo.html",
+    "https://crenex.io/privacy-policy.html",
+    "https://crenex.io/terms-and-conditions.html"
+  ],
+  "blog_regions": {
+    "blog.html": {
+      "main": "e273dcc6fe29bfac37b8dee40fbb34316da7bf65e84aec55437278bf86d1754e",
+      "metadata": "bd4a8fa314550f5178b4f30b505170c52db09b97ff5d203be7a6badf58fbc1b4",
+      "jsonld": "1872e5f125d3ca5838d2400537c1070ab1e280061273a7319c17deaf3891911e"
+    },
+    "blog/casual-mall-leasing-in-australia-2026.html": {
+      "main": "3471924caa3b5b548f142277a958730f30966d13ebfe65d54971952879f2c508",
+      "metadata": "e10149865373addf104ba1c11a1f31a547067634837c65d6a8b07181982bd7b9",
+      "jsonld": "1d5e62b496efa4a4cc891a74f299d5e19dda2d3eeca352e9058976aef57590b4"
+    },
+    "blog/checklist-is-your-shopping-mall-ready-for-digital-transformation.html": {
+      "main": "2d74cd4107c7f6bfee951fdbd563c361f3dd8b199d6b8112f8e38cc8eca0abf7",
+      "metadata": "70c2d3a70005f5e34313fe07b23a09d4c98cbe0afe091dfb2d5667b9f0475972",
+      "jsonld": "bcb0679b0945f1b54054b8de77da8130b85080ef06acf0d30a88544665d7c52d"
+    },
+    "blog/complete-guide-to-optimizing-lease-management-in-shopping-centers.html": {
+      "main": "3dd92e28230e48a725e8b9316fa669ffd29438713ab1a5b22aa27b63b8ec85e4",
+      "metadata": "1d82d83a9e965c1b6b68228d5ed9d2a2cd0fee120544861eb75b88976a51dfd7",
+      "jsonld": "e5fbdd8690540b9e4f9106244f7dc3915a1a8732d0bd3f1981df0aaf186cf697"
+    },
+    "blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management.html": {
+      "main": "8262665bfb0cca1bd93ff353eaba0a88759c52b64fd3d3cd50465b01b9bba66c",
+      "metadata": "f84f827f6bf3f2993ac3642d1f5429c0d429282dd9ffd0be6e7f3ca235c09ee4",
+      "jsonld": "61d7c62353098efec47c6b45681a05b950a7804a348072e98c6b3dc80c5b3c40"
+    },
+    "blog/specialty-leasing-in-the-u-s-2026.html": {
+      "main": "54cc1b2973f93d483defff336629a469923b549dd2d749d295b9c21f2873f6d4",
+      "metadata": "1fb1a067f3835f1a3e44ed1a497452f1ca9e35f86f6a8a97662d2302a1450411",
+      "jsonld": "dcab22150bb8b509adeb480194cfc5dc267e5b69173ab5b629f839cb8cd2571d"
+    },
+    "blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html": {
+      "main": "eb2ed4ca663a2eef78c1a37c39959c7ca1f334570dc2eb6c526f78718625a8f9",
+      "metadata": "bb80983d8a9a620fa5fcfee1febbdef7fb09eeb981d382a5933e8c57869fc212",
+      "jsonld": "4d916a2caf78aec29b9c2f4c5fbe9f2db14468b0ec22bd6dce1708dfaf1493b4"
+    }
+  },
+  "blog_images": {
+    "assets/blog/casual-mall-leasing-in-australia-2026-featured.webp": "19eadaa206c3c0de383b8e15721162ed6ea9b2f897d5d7a60abe7984457de574",
+    "assets/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation-featured.webp": "d1c5cc515d69e0e07826c0bb24dfddad3dfeee9b2626cf0146355469be3de690",
+    "assets/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation-inline-02.webp": "c736e31e0535a698b20f3dadf5ada6f1163af5ecb2c5a4427de720b694dc3194",
+    "assets/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation-inline-03.webp": "e6ba8f97eb1fcc61acca9f9b372cc092c3edfdb7b3a75e372e53bc75388214e3",
+    "assets/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers-featured.webp": "0b0cf79d56a40aa0dfa55afc54b40c4d17c11a7e9c5b159237d698c781ff66f0",
+    "assets/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers-inline-02.webp": "f41c47e281977b370902e688e031b7569ae1c44869954a1a3694178c4afbfbc9",
+    "assets/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers-inline-03.webp": "cbf709a0e61d241e47c44d046daff3652d744cc451eb8cad2d6069069f34d739",
+    "assets/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers-inline-04.webp": "e9dddcf284c8d2bbc5372d276701fa45eec3d3ef2304aae11cce94362189c7f1",
+    "assets/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management-featured.webp": "2e053d7caebcef6d7773693029f343697069901382c9e45786a8e4ceceb262d2",
+    "assets/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management-inline-02.webp": "889585cc2ff698a880f24bff80735ae0a475b90b83488cd4b8cb4ba3281017d9",
+    "assets/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management-inline-03.webp": "4aaf11372562ad136eeb352cdb97a9a750d442606cc969211ed44b9250e42c93",
+    "assets/blog/specialty-leasing-in-the-u-s-2026-featured.webp": "8b137d0b337ec75e0429dadbd129107bf8746c39605ccbe0c5d560f8ce0605ed",
+    "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-featured.webp": "ba80b2349d89c82f66f745bfa45b05f2ec88311438edc3913eb43fce980cd7eb",
+    "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-inline-02.webp": "5860bb4b0bfe0e6d93d799063b7952a28d68bf097bcd3884bb10f48ad84ed893",
+    "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-inline-03.webp": "a323330ce3d99f8a1005ea3027735c0966f4fa037ec357975aca3bae950bc751",
+    "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-inline-04.webp": "5aa4e4b553607eb35041df296eabff4742f2f4a869d0f8b379c0366105f0beec",
+    "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-inline-05.webp": "f45ce5767d352f27cf32904d6209a6951bba79211424071f177d0a067e164b81"
+  },
+  "runtime_assets": {
+    "assets/js/analytics.js": "b0ee877d516b1ccf2e55d81975c886b628ce3ec2ef109e666c97a5b346f5e893",
+    "assets/css/measurement.css": "cb3ab9adc6c6d48c531753f697880496bd328caedc21c31487f61521a0815a63",
+    "assets/js/demo-form.js": "8b8ca84f325d32dccb1aa7d5916411ceed7c9ea6662a0047620f216b36a05305"
+  },
+  "demo_action": "https://formsubmit.co/gaston@crenex.io",
+  "videos": {
+    "index.html": {
+      "source": "/media/home-v9.mp4",
+      "captions": "/media/home-v9-en.vtt"
+    },
+    "specialty-leasing.html": {
+      "source": "/media/specialty-leasing-v5.mp4",
+      "captions": "/media/specialty-leasing-v5-en.vtt"
+    },
+    "data-centres.html": {
+      "source": "/media/data-centres-v1.mp4",
+      "captions": "/media/data-centres-v1-en.vtt"
+    },
+    "gpu-infrastructure.html": {
+      "source": "/media/gpu-v1.mp4",
+      "captions": "/media/gpu-v1-en.vtt"
+    },
+    "coworking.html": {
+      "source": "/media/coworking-v5.mp4",
+      "captions": "/media/coworking-v5-en.vtt"
+    },
+    "marinas.html": {
+      "source": "/media/marinas-v5.mp4",
+      "captions": "/media/marinas-v5-en.vtt"
+    }
+  },
+  "redirects": {
+    "/solutions/crm": "/workflow.html",
+    "/solutions/listing": "/listing.html",
+    "/solutions/ai-agent": "/ai-agent.html",
+    "/industries/retail": "/industries.html",
+    "/industries/residential": "/industries.html",
+    "/industries/offices": "/industries.html",
+    "/industries/advertising": "/industries.html",
+    "/partnerships/mri": "/mri-integration.html",
+    "/ai-agent": "/ai-agent.html",
+    "/blog": "/blog.html",
+    "/customers": "/customers.html",
+    "/demo": "/demo.html",
+    "/industries": "/industries.html",
+    "/listing": "/listing.html",
+    "/mri-integration": "/mri-integration.html",
+    "/platform": "/platform.html",
+    "/privacy-policy": "/privacy-policy.html",
+    "/roi-calculator": "/roi-calculator.html",
+    "/terms-and-conditions": "/terms-and-conditions.html",
+    "/trust": "/trust.html",
+    "/workflow": "/workflow.html",
+    "/blog/casual-mall-leasing-in-australia-2026": "/blog/casual-mall-leasing-in-australia-2026.html",
+    "/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation": "/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation.html",
+    "/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers": "/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers.html",
+    "/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management": "/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management.html",
+    "/blog/specialty-leasing-in-the-u-s-2026": "/blog/specialty-leasing-in-the-u-s-2026.html",
+    "/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026": "/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html",
+    "/index.html": "/",
+    "/solutions/ai-agent/platform.html": "/platform.html",
+    "/solutions/ai-agent/blog.html": "/blog.html",
+    "/solutions/ai-agent/customers.html": "/customers.html",
+    "/solutions/ai-agent/trust.html": "/trust.html",
+    "/solutions/ai-agent/workflow.html": "/workflow.html",
+    "/solutions/ai-agent/industries.html": "/industries.html",
+    "/solutions/ai-agent/demo.html": "/demo.html",
+    "/solutions/ai-agent/ai-agent.html": "/ai-agent.html",
+    "/solutions/ai-agent/terms-and-conditions.html": "/terms-and-conditions.html",
+    "/solutions/ai-agent/listing.html": "/listing.html",
+    "/solutions/ai-agent/roi-calculator.html": "/roi-calculator.html",
+    "/solutions/ai-agent/privacy-policy.html": "/privacy-policy.html",
+    "/automation-ai.html": "/ai-agent.html"
+  },
+  "launch_additions": "Twelve observed /solutions/ai-agent/*.html aliases plus /automation-ai.html; six approved films with English captions."
+}

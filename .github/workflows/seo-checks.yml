@@ -13,7 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Restore original video files and verify their hashes
+        run: python3 docs/assemble_media.py
       - name: Check canonical URLs, sitemap, links and robots
         run: python3 docs/check_seo.py
-      - name: Check shared JavaScript syntax
-        run: node --check assets/js/app.js
+      - name: Check migration preservation and production integrations
+        run: python3 docs/check_release.py
+      - name: Check JavaScript syntax
+        run: |
+          for file in assets/js/*.js static/*.js; do node --check "$file"; done
+      - name: Check demo attribution, consent and verified returns
+        run: node --test docs/check_demo_measurement.cjs

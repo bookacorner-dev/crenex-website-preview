@@ -13,6 +13,12 @@ RewriteRule ^solutions/ai-agent/?$ https://crenex.io/ai-agent.html [R=301,L]
 RewriteRule ^industries/(retail|residential|offices|advertising)/?$ https://crenex.io/industries.html [R=301,L]
 RewriteRule ^partnerships/mri/?$ https://crenex.io/mri-integration.html [R=301,L]
 
+# Rutas relativas históricas detectadas en Search Console: sólo estos 12 destinos.
+RewriteRule ^solutions/ai-agent/(platform|blog|customers|trust|workflow|industries|demo|ai-agent|terms-and-conditions|listing|roi-calculator|privacy-policy)\.html$ https://crenex.io/$1.html [R=301,L]
+
+# Nombre de la propuesta: Crenex AI conserva la URL ya indexada.
+RewriteRule ^automation-ai\.html$ https://crenex.io/ai-agent.html [R=301,L]
+
 # Alias sin extensión, incluido /blog/ (directorio físico sin index).
 RewriteRule ^(platform|workflow|listing|ai-agent|industries|customers|roi-calculator|mri-integration|blog|trust|demo|privacy-policy|terms-and-conditions)/?$ https://crenex.io/$1.html [R=301,L]
 
@@ -41,6 +47,10 @@ RewriteRule ^ https://crenex.io%{REQUEST_URI} [L,R=301]
   Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; form-action 'self' https://formsubmit.co; frame-ancestors 'none'; base-uri 'self'"
 </IfModule>
 
+# Vídeos y subtítulos servidos desde el mismo dominio.
+AddType video/mp4 .mp4
+AddType text/vtt .vtt
+
 # --- Cache de assets estáticos ---
 <IfModule mod_expires.c>
   ExpiresActive On
@@ -50,6 +60,8 @@ RewriteRule ^ https://crenex.io%{REQUEST_URI} [L,R=301]
   ExpiresByType image/png "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 month"
+  ExpiresByType text/vtt "access plus 1 month"
   # HTML sin cache agresiva para no servir contenido viejo
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
