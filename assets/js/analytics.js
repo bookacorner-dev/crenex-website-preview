@@ -2,7 +2,8 @@
   'use strict';
   const measurementId = 'G-MYNTDFN8VX';
   const choiceKey = 'crenex.analytics.choice.v1';
-  const attributionKey = 'crenex.analytics.source.v1';
+  const attributionKey = 'crenex.analytics.source.v2';
+  const legacyAttributionKey = 'crenex.analytics.source.v1';
   const choiceLifetime = 180 * 24 * 60 * 60 * 1000;
   const sessionLifetime = 30 * 60 * 1000;
   const production = location.hostname === 'crenex.io';
@@ -29,37 +30,74 @@
     return /^[a-z0-9_-]{1,80}$/i.test(value || '') ? value : '';
   }
 
-  function referrerOrigin() {
+  function externalOrigin(value) {
     try {
-      const ref = new URL(document.referrer);
-      return ['http:', 'https:'].includes(ref.protocol) && !['crenex.io', 'www.crenex.io', 'formsubmit.co'].includes(ref.hostname) ? ref.origin : '';
+      const ref = new URL(value);
+      return ['http:', 'https:'].includes(ref.protocol) && !['crenex.io', 'www.crenex.io', 'formsubmit.co', 'www.formsubmit.co'].includes(ref.hostname) ? ref.origin : '';
     } catch (_) { return ''; }
   }
 
-  function captureSource() {
-    const query = new URL(location.href).searchParams;
-    const campaign = campaignCode(query.get('utm_campaign'));
-    const campaignSource = campaignCode(query.get('utm_source'));
-    let stored;
-    try { stored = JSON.parse(sessionStorage.getItem(attributionKey)); } catch (_) {}
-    if (!campaignSource && !campaign && stored && Date.now() >= stored.at && Date.now() - stored.at < sessionLifetime) {
-      source = stored;
-    } else {
-      const ref = referrerOrigin();
-      source = {
-        at: Date.now(), landing_page: page,
-        source: campaignSource || (ref ? new URL(ref).hostname : '(direct)'),
-        medium: campaignCode(query.get('utm_medium')) || (ref ? 'referral' : '(none)'),
-        campaign
+  // Keep only permitted entry context in memory until consent. No query string is stored.
+  const query = new URL(location.href).searchParams;
+  const entryCampaign = {
+    source: campaignCode(query.get('utm_source')),
+    medium: campaignCode(query.get('utm_medium')),
+    name: campaignCode(query.get('utm_campaign'))
+  };
+  const entryReferrer = externalOrigin(document.referrer);
+  const entryDirect = !document.referrer;
+  const hasCampaign = campaign => Boolean(campaign.source || campaign.medium || campaign.name);
+
+  function readAttribution() {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(attributionKey));
+      if (!stored || !Number.isFinite(stored.at) || Date.now() < stored.at || Date.now() - stored.at >= sessionLifetime) return null;
+      if (typeof stored.landing_page !== 'string' || !/^\/(?!\/)[a-z0-9/_-]*(?:\.html)?$/i.test(stored.landing_page)) return null;
+      return {
+        at: stored.at, landing_page: stored.landing_page,
+        referrer: externalOrigin(stored.referrer), direct: stored.direct === true,
+        campaign: {
+          source: campaignCode(stored.campaign?.source),
+          medium: campaignCode(stored.campaign?.medium),
+          name: campaignCode(stored.campaign?.name)
+        }
       };
-    }
+    } catch (_) { return null; }
+  }
+
+  function captureSource() {
+    const stored = readAttribution();
+    // A new campaign or external entry replaces earlier context; internal navigation and
+    // provider returns retain consented context within the same active session.
+    source = !hasCampaign(entryCampaign) && !entryReferrer && stored ? stored : {
+      landing_page: page, referrer: entryReferrer, direct: entryDirect,
+      campaign: { ...entryCampaign }
+    };
     source.at = Date.now();
-    try { sessionStorage.setItem(attributionKey, JSON.stringify(source)); } catch (_) {}
+    try {
+      // v1 did not distinguish explicit campaign values from inferred referrers.
+      sessionStorage.removeItem(legacyAttributionKey);
+      sessionStorage.setItem(attributionKey, JSON.stringify(source));
+    } catch (_) {}
+  }
+
+  function attribution() {
+    if (!granted) return {};
+    const campaign = source.campaign || {};
+    const direct = source.direct && !hasCampaign(campaign) && !source.referrer;
+    return {
+      landing_page: source.landing_page,
+      source: campaign.source || (source.referrer ? new URL(source.referrer).hostname : direct ? '(direct)' : ''),
+      // A referrer hostname alone is not a verified acquisition medium or GA4 channel.
+      medium: campaign.medium || (direct ? '(none)' : ''),
+      campaign: campaign.name || ''
+    };
   }
 
   function startAnalytics() {
+    if (loaded) return;
     captureSource();
-    if (loaded || !production || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
+    if (!production || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
     loaded = true;
     window['ga-disable-' + measurementId] = false;
     window.dataLayer = window.dataLayer || [];
@@ -68,19 +106,21 @@
       analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
     });
     window.gtag('js', new Date());
+    const campaignParams = {};
+    if (source.campaign.source) campaignParams.campaign_source = source.campaign.source;
+    if (source.campaign.medium) campaignParams.campaign_medium = source.campaign.medium;
+    if (source.campaign.name) campaignParams.campaign_name = source.campaign.name;
     window.gtag('config', measurementId, {
       send_page_view: false,
       page_location: pageUrl,
-      page_referrer: referrerOrigin(),
+      page_referrer: entryReferrer,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_expires: 180 * 24 * 60 * 60,
       cookie_update: false,
-      campaign_source: source.source === '(direct)' ? undefined : source.source,
-      campaign_medium: source.medium === '(none)' ? undefined : source.medium,
-      campaign_name: source.campaign || undefined
+      ...campaignParams
     });
-    window.gtag('event', 'page_view', { page_location: pageUrl, page_title: document.title, page_referrer: referrerOrigin() });
+    window.gtag('event', 'page_view', { page_location: pageUrl, page_title: document.title, page_referrer: entryReferrer });
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
@@ -90,7 +130,10 @@
   function clearAnalytics() {
     window['ga-disable-' + measurementId] = true;
     source = {};
-    try { sessionStorage.removeItem(attributionKey); } catch (_) {}
+    try {
+      sessionStorage.removeItem(attributionKey);
+      sessionStorage.removeItem(legacyAttributionKey);
+    } catch (_) {}
     // Remove this site's GA cookies when consent is withdrawn.
     document.cookie.split(';').forEach(pair => {
       const name = pair.trim().split('=')[0];
@@ -112,7 +155,7 @@
 
   window.crenexAnalytics = {
     track,
-    attribution: () => granted ? { landing_page: source.landing_page, source: source.source, medium: source.medium, campaign: source.campaign } : {}
+    attribution
   };
 
   const panel = document.createElement('section');

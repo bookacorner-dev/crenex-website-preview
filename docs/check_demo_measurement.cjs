@@ -10,7 +10,8 @@ const demoCode = fs.readFileSync(path.join(root, 'assets/js/demo-form.js'), 'utf
 const analyticsCode = fs.readFileSync(path.join(root, 'assets/js/analytics.js'), 'utf8');
 const pendingKey = 'crenex.demo.pending.v1';
 const choiceKey = 'crenex.analytics.choice.v1';
-const sourceKey = 'crenex.analytics.source.v1';
+const sourceKey = 'crenex.analytics.source.v2';
+const legacySourceKey = 'crenex.analytics.source.v1';
 const token = '1234567890abcdef1234567890abcdef';
 const time = 1790538000000;
 class Node {
@@ -27,9 +28,9 @@ function storage(seed = {}, blocked = false) {
   const map = new Map(Object.entries(seed));
   return { map, getItem(k) { if (blocked) throw Error('blocked'); return map.get(k) || null; }, setItem(k, v) { if (blocked) throw Error('blocked'); map.set(k, v); }, removeItem(k) { if (blocked) throw Error('blocked'); map.delete(k); } };
 }
-function demo({ query = '', seed = {}, blocked = false, online = true, valid = true, state = null } = {}) {
+function demo({ query = '', seed = {}, blocked = false, online = true, valid = true, state = null, sessionStore, analyticsApi } = {}) {
   const form = new Node(), button = new Node(), status = new Node(), notice = new Node(), title = new Node(), text = new Node(), win = new Node();
-  const session = storage(seed, blocked), calls = [];
+  const session = sessionStore || storage(seed, blocked), calls = [];
   const location = new URL('https://crenex.io/demo.html' + query);
   const attribution = ['landing_page','source','medium','campaign'].map(key => Object.assign(new Node(), { dataset: { attribution: key } }));
   form.elements = { _next: { value: '' } };
@@ -39,7 +40,7 @@ function demo({ query = '', seed = {}, blocked = false, online = true, valid = t
   form.reportValidity = () => { form.reported = true; };
   notice.querySelector = selector => selector === 'h2' ? title : text;
   win.location = location;
-  win.crenexAnalytics = { track: name => calls.push(name), attribution: () => ({ source: 'google', landing_page: '/platform.html' }) };
+  win.crenexAnalytics = analyticsApi || { track: name => calls.push(name), attribution: () => ({ source: 'google', landing_page: '/platform.html' }) };
   const history = { state, replaceState(value, _, target) { this.state = value; this.url = target; } };
   const document = { querySelector: selector => selector === '[data-demo-form]' ? form : notice };
   vm.runInNewContext(demoCode, { window: win, document, sessionStorage: session, history, navigator: { onLine: online }, crypto: webcrypto, Uint8Array, URL, Date: class extends Date { static now() { return time; } } });
@@ -77,13 +78,13 @@ test('blocked session storage does not prevent enquiries or pretend to verify su
   const d=demo({blocked:true}); assert.equal(d.form.emit('submit').prevented,undefined); assert.equal(new URL(d.form.elements._next.value).searchParams.get('submitted'),'1');
   const back=demo({query:'?submitted=1',blocked:true}); assert.equal(back.notice.dataset.state,'unconfirmed'); assert.deepEqual(back.calls,[]);
 });
-function analytics({choice,query='',hostname='crenex.io',referrer='',blocked=false}={}) {
+function analytics({choice,query='',hostname='crenex.io',referrer='',blocked=false,pagePath='/demo.html',sessionStore,sessionSeed={},now=time}={}) {
   const win=new Node(), document=new Node(), head=new Node(), body=new Node(), footer=new Node();
-  const local=storage(choice ? {[choiceKey]:JSON.stringify(choice)} : {},blocked), session=storage({},blocked);
-  const location=new URL('https://'+hostname+'/demo.html'+query); location.reload=()=>{location.reloaded=true;};
+  const local=storage(choice ? {[choiceKey]:JSON.stringify(choice)} : {},blocked), session=sessionStore || storage(sessionSeed,blocked);
+  const location=new URL('https://'+hostname+pagePath+query); location.reload=()=>{location.reloaded=true;};
   let panel;
   document.title='Crenex demo'; document.referrer=referrer; document.cookie=''; document.head=head; document.body=body;
-  document.querySelector=selector=>selector.startsWith('link') ? {href:'https://crenex.io/demo.html'} : footer;
+  document.querySelector=selector=>selector.startsWith('link') ? {href:'https://crenex.io'+pagePath} : footer;
   document.createElement=tag=>{
     const node=new Node(); node.tagName=tag;
     if(tag==='section') {
@@ -94,7 +95,7 @@ function analytics({choice,query='',hostname='crenex.io',referrer='',blocked=fal
   };
   // Supply a test ID to exercise consent independently from the external account setup.
   const code=analyticsCode.replace(/const measurementId = '[^']*';/,"const measurementId = 'G-TEST123';");
-  vm.runInNewContext(code,{window:win,document,localStorage:local,sessionStorage:session,location,URL,Date:class extends Date{static now(){return time;}}});
+  vm.runInNewContext(code,{window:win,document,localStorage:local,sessionStorage:session,location,URL,Date:class extends Date{static now(){return now;}}});
   return {win,head,body,footer,panel,local,session,location,document};
 }
 test('no tag or analytics events before consent, including after rejection',()=>{
@@ -123,4 +124,151 @@ test('local preview never sends Analytics and unusual campaign values are not fo
   const local=analytics({hostname:'localhost',choice:{value:'granted',at:time-1000}}); assert.equal(local.head.children.length,0);
   const a=analytics({query:'?utm_source=person@example.com&utm_campaign=Alice%20Smith',choice:{value:'granted',at:time-1000}});
   assert.equal(JSON.stringify(a.win.dataLayer).includes('Alice'),false); assert.equal(JSON.stringify(a.win.dataLayer).includes('person@'),false);
+});
+
+const grantedChoice = {value:'granted',at:time-1000};
+function commands(a) { return JSON.parse(JSON.stringify((a.win.dataLayer || []).map(args=>Array.from(args)))); }
+function config(a) { return commands(a).find(args=>args[0]==='config')?.[2]; }
+function eventNames(a) { return commands(a).filter(args=>args[0]==='event').map(args=>args[1]); }
+function noCampaignOverrides(a) {
+  assert.deepEqual(Object.keys(config(a)).filter(key=>key.startsWith('campaign_')),[]);
+}
+
+test('Google, Bing and other referrers use native attribution without invented campaign fields',()=>{
+  for(const origin of ['https://www.google.com','https://www.bing.com','https://partner.example']) {
+    const a=analytics({choice:grantedChoice,referrer:origin+'/search?q=private-search&email=private@example.com'});
+    noCampaignOverrides(a);
+    assert.equal(config(a).page_referrer,origin);
+    assert.equal(a.win.crenexAnalytics.attribution().source,new URL(origin).hostname);
+    assert.equal(a.win.crenexAnalytics.attribution().medium,'');
+    assert.equal(JSON.stringify(commands(a)).includes('private'),false);
+    const d=demo({analyticsApi:a.win.crenexAnalytics}); d.form.emit('submit');
+    assert.equal(d.attribution.find(input=>input.dataset.attribution==='medium').disabled,true);
+  }
+});
+
+test('direct visits have no overrides; missing context on internal or provider entries is not guessed',()=>{
+  const direct=analytics({choice:grantedChoice}); noCampaignOverrides(direct);
+  assert.equal(direct.win.crenexAnalytics.attribution().source,'(direct)');
+  assert.equal(direct.win.crenexAnalytics.attribution().medium,'(none)');
+  for(const referrer of ['https://crenex.io/platform.html','https://www.crenex.io/','https://formsubmit.co/verify','https://www.formsubmit.co/verify']) {
+    const a=analytics({choice:grantedChoice,referrer}); noCampaignOverrides(a);
+    assert.equal(config(a).page_referrer,'');
+    assert.equal(a.win.crenexAnalytics.attribution().source,'');
+    assert.equal(a.win.crenexAnalytics.attribution().medium,'');
+  }
+});
+
+test('explicit campaigns survive internal navigation; a new untagged external arrival replaces them',()=>{
+  const shared=storage();
+  const landing=analytics({choice:grantedChoice,pagePath:'/data-centres.html',query:'?utm_source=newsletter&utm_medium=email&utm_campaign=dc_2026',sessionStore:shared});
+  const next=analytics({choice:grantedChoice,referrer:'https://crenex.io/data-centres.html',sessionStore:shared});
+  for(const a of [landing,next]) {
+    assert.equal(config(a).campaign_source,'newsletter');
+    assert.equal(config(a).campaign_medium,'email');
+    assert.equal(config(a).campaign_name,'dc_2026');
+    assert.equal(a.win.crenexAnalytics.attribution().landing_page,'/data-centres.html');
+  }
+  const external=analytics({choice:grantedChoice,pagePath:'/coworking.html',referrer:'https://www.bing.com/search?q=coworking',sessionStore:shared});
+  noCampaignOverrides(external);
+  assert.equal(external.win.crenexAnalytics.attribution().source,'www.bing.com');
+  assert.equal(external.win.crenexAnalytics.attribution().medium,'');
+  assert.equal(external.win.crenexAnalytics.attribution().campaign,'');
+  assert.equal(external.win.crenexAnalytics.attribution().landing_page,'/coworking.html');
+});
+
+test('native referrer context survives internal navigation without becoming a manual campaign',()=>{
+  const shared=storage();
+  analytics({choice:grantedChoice,pagePath:'/specialty-leasing.html',referrer:'https://www.google.com/search?q=software',sessionStore:shared});
+  const next=analytics({choice:grantedChoice,referrer:'https://crenex.io/specialty-leasing.html',sessionStore:shared});
+  noCampaignOverrides(next);
+  assert.equal(config(next).page_referrer,'');
+  assert.equal(next.win.crenexAnalytics.attribution().source,'www.google.com');
+  assert.equal(next.win.crenexAnalytics.attribution().medium,'');
+  assert.equal(next.win.crenexAnalytics.attribution().landing_page,'/specialty-leasing.html');
+});
+
+test('partial UTM campaigns set only supplied valid fields and replace old context, including medium-only entries',()=>{
+  for(const [query,key,value] of [['?utm_source=partner','campaign_source','partner'],['?utm_medium=email','campaign_medium','email'],['?utm_campaign=launch','campaign_name','launch']]) {
+    const shared=storage();
+    analytics({choice:grantedChoice,query:'?utm_source=old_source&utm_medium=cpc&utm_campaign=old_campaign',sessionStore:shared});
+    const a=analytics({choice:grantedChoice,query,sessionStore:shared,referrer:'https://crenex.io/platform.html'});
+    assert.deepEqual(Object.keys(config(a)).filter(field=>field.startsWith('campaign_')),[key]);
+    assert.equal(config(a)[key],value);
+    assert.equal(JSON.stringify(commands(a)).includes('old_campaign'),false);
+  }
+});
+
+test('late consent on the same page retains permitted entry codes but stores nothing beforehand',()=>{
+  const a=analytics({query:'?utm_source=partner&utm_medium=email&utm_campaign=launch&email=private@example.com',referrer:'https://partner.example/path?secret=private'});
+  assert.equal(a.session.getItem(sourceKey),null); assert.equal(a.head.children.length,0);
+  a.location.search=''; // Other page code can clean a URL before the visitor consents.
+  a.panel.querySelectorAll()[1].emit('click');
+  assert.equal(config(a).campaign_source,'partner'); assert.equal(config(a).campaign_medium,'email');
+  assert.equal(config(a).page_referrer,'https://partner.example');
+  assert.equal(JSON.stringify(commands(a)).includes('private'),false);
+  assert.equal(a.session.getItem(sourceKey).includes('private'),false);
+  a.panel.querySelectorAll()[1].emit('click');
+  assert.deepEqual(eventNames(a),['page_view']);
+});
+
+test('consent after an unconsented navigation does not reconstruct or invent the earlier campaign',()=>{
+  const shared=storage();
+  analytics({pagePath:'/platform.html',query:'?utm_source=private_campaign&utm_medium=email',sessionStore:shared});
+  assert.equal(shared.getItem(sourceKey),null);
+  const next=analytics({referrer:'https://crenex.io/platform.html',sessionStore:shared});
+  next.panel.querySelectorAll()[1].emit('click'); noCampaignOverrides(next);
+  assert.equal(next.win.crenexAnalytics.attribution().source,'');
+  assert.equal(next.win.crenexAnalytics.attribution().campaign,'');
+  assert.equal(JSON.stringify(commands(next)).includes('private_campaign'),false);
+});
+
+test('the real analytics and form scripts retain an explicit campaign through a verified provider return',()=>{
+  const shared=storage();
+  analytics({choice:grantedChoice,pagePath:'/platform.html',query:'?utm_source=partner&utm_medium=email&utm_campaign=launch',sessionStore:shared});
+  const formAnalytics=analytics({choice:grantedChoice,referrer:'https://crenex.io/platform.html',sessionStore:shared});
+  const form=demo({sessionStore:shared,analyticsApi:formAnalytics.win.crenexAnalytics});
+  form.form.emit('submit');
+  const id=JSON.parse(shared.getItem(pendingKey)).id;
+  const query='?submission='+id;
+  const returned=analytics({choice:grantedChoice,query,referrer:'https://formsubmit.co/verify?token=private',sessionStore:shared});
+  const receipt=demo({query,sessionStore:shared,analyticsApi:returned.win.crenexAnalytics});
+  assert.equal(receipt.notice.dataset.state,'success');
+  assert.deepEqual(eventNames(returned),['page_view','generate_lead']);
+  assert.equal(config(returned).campaign_source,'partner'); assert.equal(config(returned).page_referrer,'');
+  assert.equal(returned.win.crenexAnalytics.attribution().landing_page,'/platform.html');
+  assert.equal(JSON.stringify(commands(returned)).includes(id),false);
+  assert.equal(JSON.stringify(commands(returned)).includes('formsubmit'),false);
+  demo({state:receipt.history.state,sessionStore:shared,analyticsApi:returned.win.crenexAnalytics});
+  assert.equal(eventNames(returned).filter(name=>name==='generate_lead').length,1);
+});
+
+test('an unconsented confirmed return stays functional and is never replayed after later consent',()=>{
+  const shared=storage({[pendingKey]:JSON.stringify({id:token,at:time-1000})});
+  const query='?submission='+token;
+  const a=analytics({query,referrer:'https://formsubmit.co/verify',sessionStore:shared});
+  const receipt=demo({query,sessionStore:shared,analyticsApi:a.win.crenexAnalytics});
+  assert.equal(receipt.notice.dataset.state,'success'); assert.equal(shared.getItem(pendingKey),null);
+  assert.equal(a.head.children.length,0); assert.deepEqual(eventNames(a),[]);
+  a.panel.querySelectorAll()[1].emit('click');
+  assert.deepEqual(eventNames(a),['page_view']); noCampaignOverrides(a);
+});
+
+test('legacy inferred records, expired records and malformed context never become campaign overrides',()=>{
+  const legacy={[legacySourceKey]:JSON.stringify({at:time-1000,landing_page:'/platform.html',source:'google',medium:'referral',campaign:'old'})};
+  const a=analytics({choice:grantedChoice,sessionSeed:legacy,referrer:'https://crenex.io/platform.html'});
+  noCampaignOverrides(a); assert.equal(a.session.getItem(legacySourceKey),null);
+  const base={at:time-1000,landing_page:'/platform.html',referrer:'',direct:false,campaign:{source:'old_source',medium:'email',name:'old'}};
+  for(const value of ['not-json',JSON.stringify({...base,at:time-1800000}),JSON.stringify({...base,at:time+1000}),JSON.stringify({...base,landing_page:'/demo.html?email=private@example.com'})]) {
+    const invalid=analytics({choice:grantedChoice,sessionSeed:{[sourceKey]:value},referrer:'https://crenex.io/platform.html'});
+    noCampaignOverrides(invalid); assert.equal(JSON.stringify(commands(invalid)).includes('old_source'),false);
+    assert.equal(invalid.session.getItem(sourceKey).includes('private'),false);
+  }
+});
+
+test('blocked storage does not prevent consented measurement of the current explicit campaign',()=>{
+  const a=analytics({blocked:true,query:'?utm_source=partner&utm_medium=email'});
+  a.panel.querySelectorAll()[1].emit('click');
+  assert.equal(a.head.children.length,1); assert.equal(config(a).campaign_source,'partner');
+  assert.equal(config(a).campaign_medium,'email');
 });
