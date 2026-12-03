@@ -6,10 +6,12 @@ The canonical site remains `https://crenex.io`, with its existing `.html` page U
 The routing repairs cover reviewed React and WordPress legacy routes without
 renaming the current public pages.
 
-The inventory in `seo-redirects.json` records **47 finite source-to-destination
+The inventory in `seo-redirects.json` records **49 finite source-to-destination
 mappings**: the original 28 product, industry, MRI, legal, blog and extensionless
 aliases; 12 malformed nested paths observed in Search Console; the AI proposal
-alias; and the six historical recoveries reviewed on 2026-12-03 below.
+alias; the six historical recoveries reviewed on 2026-12-03 below; and two
+documented Demo and Privacy aliases reviewed later the same day. All 47 mappings
+that preceded these two additions retain exactly the same destinations.
 
 The original React routes were checked against
 `bookacorner-dev/crenex-landing/src/App.jsx`. Their mappings remain unchanged,
@@ -64,6 +66,39 @@ Evidence: the SEO audit dated 2026-08-11, sections 3.2, 5, 8 and Appendix A; the
 and current destination fetches from the 2026-12-03 audit. The implementation
 audit retains the per-URL decision and live-response records.
 
+### Two additional functional aliases reviewed on 2026-12-03
+
+The wider history review found eight more exact retired paths in Appendix A of
+the August audit. Two have explicit documentary successors and a verifiable
+current function:
+
+| Legacy path, with or without trailing slash | Canonical destination | Evidence and confidence |
+| --- | --- | --- |
+| `/crenex-demo` | `/demo.html` | Medium: the August audit explicitly maps this exact source to Demo. The Wayback availability API identifies a capture dated 2025-04-20 22:55:34 UTC. The current page offers a Crenex demonstration request, returned 200 directly, declares its own canonical and allows indexing. |
+| `/privacy-policies` | `/privacy-policy.html` | Medium: the August audit explicitly maps this exact source to Privacy Policy. The Wayback availability API identifies a capture dated 2026-01-14 01:41:58 UTC. The current Crenex privacy policy returned 200 directly, declares its own canonical and allows indexing. |
+
+The source URLs returned true 404 responses during this review. Their archived
+bodies could not be retrieved: the replay service returned connection/time-out
+errors. The availability metadata confirms a capture reference, not its body or
+the identity of historical text, form fields, legal clauses or language. These
+two mappings rely on the documented successor plus the verified current function.
+They do not change either destination page or its form behavior.
+
+The other six newly reviewed paths remain unresolved and retain 404:
+`/blog-system-integration-real-estate-magagement/`,
+`/blog-3-trends-2025-short-term-leasing-shopping-centres/`, `/contact-us/`,
+`/customer-support/`, `/bac-cbre/` and `/short-term-leases/`. Together with the four
+sampled paths above, ten historical content/function decisions still need more
+evidence. In particular, general contact or customer support is not assumed to be
+replaced by the sales demo form. No wildcard, generic Home/blog redirect or new
+410 is introduced.
+
+The consolidated audit identifies 92 distinct public paths, including current
+pages, aliases, retired content and taxonomies. This is not a reconstruction of
+the 136-item raw Wayback inventory claimed in August: that export and its
+companion redirect file were not recovered. Queries and slash variants are
+preserved as evidence without counting them as separate content pages.
+
 ## Behaviour
 
 - Known legacy routes return a permanent **301** directly to the HTTPS canonical
@@ -99,8 +134,10 @@ indexability, local links, anchors, assets and redirect destinations. It runs on
 pull requests and pushes to `main`.
 
 The finite redirect parser must agree exactly with `seo-redirects.json`, including
-the unchanged 41 previous mappings and the six additions. Check both trailing-slash
-forms, query preservation, final destinations and the four retained-404 paths.
+the unchanged 47 previous mappings and the two functional additions. Check both
+trailing-slash forms, query preservation, final destinations and the ten unresolved
+historical paths above. The production guard retains its four sampled 404 checks;
+it is not a full historical URL census.
 The reviewed release baseline and count must be updated with this intentional
 change before the full release gate passes.
 
@@ -108,7 +145,7 @@ Historical validation: before publication on 2026-09-27, the then-current 28-map
 inventory passed 83 redirect requests against Apache 2.4.62 using the actual
 `.htaccess` over local HTTPS, plus a HEAD request, 20 canonical pages, four unknown
 routes, robots.txt and sitemap.xml. Five additional HTTP/www normalization checks
-passed. Those earlier results do not validate the six additions automatically.
+passed. Those earlier results do not validate later additions automatically.
 
 Production uses Hostinger/LiteSpeed, so repeat the HTTP check after deployment.
 Before this change, live `/solutions/crm/` returned 404 with home-page content,

@@ -7,7 +7,12 @@
 - **Repositorio:** `bookacorner-dev/crenex-website-preview`, HTML/CSS/JS estático. Antes de validar se reconstruyen los seis MP4 originales con `python3 docs/assemble_media.py`; ver `docs/media-source.md`.
 - **main** contiene las fuentes y la documentación. La Action `deploy-build.yml` valida y publica el bundle a **build**, excluyendo `docs/`, `.github/`, `.claude/`, `.openai/`, `node_modules/`, `__pycache__/`, `.gitignore` y `README.md`.
 - **Hostinger:** conexión Git existente a `build`, raíz `public_html`, deploy key read-only y URL de webhook de la integración legacy. GitHub Pages está apagado.
-- **3 de diciembre de 2026:** los builds de PR 21 y PR 22 necesitaron Deploy manual desde la conexión existente. Los archivos públicos se verificaron después. La causa del disparador automático no quedó demostrada y no se declara reparado.
+- **Histórico del 3 de diciembre de 2026:** los builds de PR 21 y PR 22 necesitaron Deploy manual desde la conexión existente. Después se comprobó que faltaba el webhook del repositorio; la integración Git de Hostinger seguía intacta.
+- **Automatización reparada y verificada el 3 de diciembre de 2026:** se configuró el webhook activo para eventos `push`, con `application/json` y verificación SSL habilitada.
+
+La entrega de `refs/heads/build` del **3 de diciembre a las 13:55:57 de Madrid** recibió HTTP 200 en 0,11 s; su `after` fue `f3bad3ddc6a5baf43b4364ae420d21c090ae3be8`. La referencia Git local `refs/heads/build` de `public_html` avanzó a ese mismo commit, sin Deploy manual durante la prueba. La guardia verificó 141/141 recursos.
+
+El árbol publicado era idéntico al anterior: los hashes HTTP por sí solos no demuestran una nueva ejecución; el cierre se apoya además en la entrega y en la referencia local del servidor. La lista de actividad de hPanel no mostró una entrada nueva y no se utilizó como prueba. Evidencia interna: `block3_webhook_closure_20261203.json`.
 
 ## Publicar un cambio autorizado
 
@@ -18,6 +23,7 @@
    python3 docs/assemble_media.py
    python3 docs/check_seo.py
    python3 docs/check_release.py
+   python3 -m unittest discover -s docs -p 'test_release_markup.py'
    python3 -m unittest discover -s docs -p 'test_deploy_guard.py'
    node --test docs/check_demo_measurement.cjs
    node --test docs/check_strips_runtime.cjs
@@ -42,7 +48,7 @@ No introducir cambios triviales ni usar un dispatch para probar el pipeline. Tan
 - Construye un manifiesto del bundle: hash exacto de HTML, CSS, JS, XML, TXT, JSON, VTT y webmanifest, más otros recursos de hasta 256 KiB. Usa las versiones de query referenciadas por el HTML.
 - Los seis MP4 se comprueban con `Range: bytes=0-31`: exige HTTP 206, `video/mp4`, tamaño total y prefijo esperado. Esto **no es un hash HTTP del vídeo completo**. No descarga los demás recursos grandes; el informe enumera los excluidos.
 - Comprueba acceso denegado (403 o 404) a rutas internas y 404/noindex sin canonical para las cuatro rutas históricas retiradas.
-- Hace una pasada completa, consulta después sólo los recursos pendientes y exige otra pasada completa antes de cerrar cuando ha habido discrepancias. Máximo cuatro solicitudes simultáneas; 240 segundos de espera, con peticiones de hasta 10 segundos y consultas breves de referencia. El paso de Actions tiene además un límite total de cinco minutos. No ejecuta las 127 comprobaciones de redirección dentro del polling.
+- Hace una pasada completa, consulta después sólo los recursos pendientes y exige otra pasada completa antes de cerrar cuando ha habido discrepancias. Máximo cuatro solicitudes simultáneas; 240 segundos de espera, con peticiones de hasta 10 segundos y consultas breves de referencia. El paso de Actions tiene además un límite total de cinco minutos. No ejecuta el gate completo de redirecciones dentro del polling.
 - Consulta el SHA actual de main antes y después de cada pasada. Si difiere del SHA de la ejecución, devuelve `superseded` y exit 0; no declara verificado ese lanzamiento. Un fallo al leer main impide declarar éxito.
 - Registra el SHA fuente, el SHA de build observado tras el publicador (o el error de esa lectura), el hash del manifiesto, los intentos y los últimos resultados. Incluye número de recursos y bytes previstos por pasada completa.
 - Guarda el control previo en `RUNNER_TEMP/production-verification/prepublish.json` y la evidencia posterior en `RUNNER_TEMP/production-verification/report.json`. El artefacto `production-verification-<run_id>-<attempt>` se conserva 30 días en Actions y el resumen del job distingue el resultado. La evidencia nunca se añade al bundle.
@@ -80,7 +86,7 @@ Las variables deben identificar el bundle y commit revisados, y un directorio de
 
 ## Reglas de conservación
 
-- `.htaccess` sin rewrite SPA: se conservan las 47 redirecciones finitas, las páginas canónicas y los 404 reales.
+- `.htaccess` sin rewrite SPA: se conservan las 49 redirecciones finitas revisadas, las páginas canónicas y los 404 reales. Las dos recuperaciones funcionales de Demo y Privacidad preservan las 47 correspondencias anteriores; ver `docs/seo-routing.md`.
 - Producción mantiene `index,follow`; los errores permanecen `noindex`, sin canonical hacia Home.
 - No se publica material interno. El workflow lo excluye y el manifiesto rechaza las raíces internas conocidas si aparecen en el bundle.
 - Los seis vídeos se ensamblan y validan antes de publicar; se conservan fuentes, subtítulos y controles.
