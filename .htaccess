@@ -13,6 +13,15 @@ RewriteRule ^solutions/ai-agent/?$ https://crenex.io/ai-agent.html [R=301,L]
 RewriteRule ^industries/(retail|residential|offices|advertising)/?$ https://crenex.io/industries.html [R=301,L]
 RewriteRule ^partnerships/mri/?$ https://crenex.io/mri-integration.html [R=301,L]
 
+# Recuperación revisada del inventario WordPress de agosto (2026-12-03).
+# Sólo sucesores documentados; el resto de rutas retiradas conserva su 404 real.
+RewriteRule ^malls/?$ https://crenex.io/specialty-leasing.html [R=301,L]
+RewriteRule ^blog-crenex-mri-official-partnership/?$ https://crenex.io/blog/crenex-and-mri-software-official-partners-in-short-term-leasing-management.html [R=301,L]
+RewriteRule ^blog-checklist-shopping-mall-ready-for-digital-transformation/?$ https://crenex.io/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation.html [R=301,L]
+RewriteRule ^blog-guide-to-optimizing-lease-management-shopping-centers/?$ https://crenex.io/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers.html [R=301,L]
+RewriteRule ^trends-short-term-leasing-market-insights-2025/?$ https://crenex.io/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html [R=301,L]
+RewriteRule ^casual-mall-leasing-australia-outlook-trends-2025/?$ https://crenex.io/blog/casual-mall-leasing-in-australia-2026.html [R=301,L]
+
 # Rutas relativas históricas detectadas en Search Console: sólo estos 12 destinos.
 RewriteRule ^solutions/ai-agent/(platform|blog|customers|trust|workflow|industries|demo|ai-agent|terms-and-conditions|listing|roi-calculator|privacy-policy)\.html$ https://crenex.io/$1.html [R=301,L]
 

@@ -8,6 +8,18 @@ Public measurement ID: `G-MYNTDFN8VX`.
 
 Consent preference and GA cookies expire after 180 days. Attribution lasts up to 30 minutes of inactivity in session storage. Page locations use canonical URLs without queries or fragments; referrers are reduced to origins. Only short campaign codes are accepted. Form field values are never passed to Analytics.
 
+## Traffic source handling
+
+Only explicitly supplied, validated `utm_source`, `utm_medium` and `utm_campaign` values can become `campaign_source`, `campaign_medium` and `campaign_name` overrides. Missing campaign fields are omitted, not filled from a referrer. Untagged Google, Bing, partner and direct entries therefore leave campaign attribution to GA4 using the permitted referrer origin and its own session state. The resulting source/medium and channel still need verification in the correct property; this code change does not prove that the previous channel was wrong or repair historical reports.
+
+After consent, permitted entry context is saved under `crenex.analytics.source.v2` for up to 30 minutes of inactivity. Explicit campaigns and the first consented landing page survive internal navigation and the form-provider return. A new explicit campaign or external entry replaces earlier context. FormSubmit is not treated as an acquisition source. An untagged external entry does not inherit manual campaign overrides from an earlier visit.
+
+The form receives a validated campaign source/medium when explicitly tagged. Otherwise it receives the observed referrer hostname, with the medium omitted because a hostname alone is not a verified acquisition medium or GA4 channel. A direct entry without a referrer uses `(direct)` / `(none)`. An internal or provider entry with no stored context remains unclassified. These form fields are observed website context, not a copy of GA4's processed attribution.
+
+The page's permitted campaign codes and referrer origin are held in memory so consent granted later on that same page does not lose them if another script cleans the URL. No acquisition context is persisted before consent. If a visitor leaves an unconsented page and grants consent on another, the earlier landing/campaign cannot be recovered; it is not guessed. Events that happened before consent are not replayed, including a confirmed form return followed by consent on the receipt page.
+
+The v1 context is discarded because it did not distinguish explicit campaign fields from inferred source/medium. A visitor mid-session at deployment may lose the old form-attribution context; the consent choice, functional form receipt and existing GA cookies remain unchanged. Current-page UTMs are retained. Malformed, expired or future stored context is ignored, and blocked storage never prevents the form or current-page consented measurement from working.
+
 ## Events
 
 - `page_view`: one explicit page view per page load after consent.
@@ -23,8 +35,14 @@ Enhanced measurement is disabled in the web stream to avoid automatic form event
 
 ## Checks
 
-Run `node --test docs/check_demo_measurement.cjs` and `python3 docs/check_seo.py`. The behavior tests exercise consent, withdrawal, privacy filtering, disabled measurement on local previews and form confirmation without external requests.
+Run `node --test docs/check_demo_measurement.cjs` and `python3 docs/check_seo.py`. The behavior tests exercise native referrers, direct and partial/full UTM entries, internal navigation, new external arrivals, late consent, withdrawal, privacy filtering, disabled measurement on local previews and the real analytics/form scripts together through a matched provider return. They make no external requests and do not send a form.
 
 After deployment check the banner on mobile, reject/accept/withdraw via the UI, and confirm a visit and demo click in GA4 Realtime. Do not send a real demo request solely to test analytics unless explicitly authorised. Changes to the consent stylesheet require a new asset query version because static assets are cached.
+
+For source validation, inspect the collected parameters and DebugView for organic, referral, direct and UTM test entries, then check processed session source/medium and default channel group. Do not infer the final GA4 channel from local command assertions alone. Also test internal navigation and the permitted form return without sending personal form details to Analytics. The canonical `page_location` policy continues to omit all query parameters, including advertising click IDs; advertising/autotagging validation is outside this change.
+
+Official configuration reference: https://developers.google.com/analytics/devguides/collection/ga4/reference/config
+
+Official channel definitions: https://support.google.com/analytics/answer/9756891?hl=en
 
 CSP origins follow Google's non-advertising guidance: https://developers.google.com/tag-platform/security/guides/csp
