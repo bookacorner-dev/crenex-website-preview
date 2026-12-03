@@ -22,6 +22,10 @@ RewriteRule ^blog-guide-to-optimizing-lease-management-shopping-centers/?$ https
 RewriteRule ^trends-short-term-leasing-market-insights-2025/?$ https://crenex.io/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html [R=301,L]
 RewriteRule ^casual-mall-leasing-australia-outlook-trends-2025/?$ https://crenex.io/blog/casual-mall-leasing-in-australia-2026.html [R=301,L]
 
+# Aliases funcionales de Demo y Privacidad, sucesión documentada (2026-12-03).
+RewriteRule ^crenex-demo/?$ https://crenex.io/demo.html [R=301,L]
+RewriteRule ^privacy-policies/?$ https://crenex.io/privacy-policy.html [R=301,L]
+
 # Rutas relativas históricas detectadas en Search Console: sólo estos 12 destinos.
 RewriteRule ^solutions/ai-agent/(platform|blog|customers|trust|workflow|industries|demo|ai-agent|terms-and-conditions|listing|roi-calculator|privacy-policy)\.html$ https://crenex.io/$1.html [R=301,L]
 
@@ -69,6 +73,7 @@ AddType text/vtt .vtt
   ExpiresByType text/javascript "access plus 1 month"
   ExpiresByType image/jpeg "access plus 1 year"
   ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType video/mp4 "access plus 1 month"
