@@ -1,73 +1,105 @@
 # Deploy runbook — crenex.io (sitio estático en Hostinger)
 
-## Arquitectura del deploy
+## Arquitectura y estado observado
 
-```
-merge a main → GitHub Action (deploy-build.yml) → branch `build` → Hostinger (webhook) → public_html → crenex.io
-```
+`main → validación → bundle → build → Hostinger → public_html → verificación HTTP`
 
-- **Repo:** `bookacorner-dev/crenex-website-preview` — HTML estático, sin compilación del frontend. Antes de validar se reconstruyen los seis MP4 originales con `python3 docs/assemble_media.py`; ver `docs/media-source.md`.
-- **`main`** = source of truth (incluye `docs/`, `.github/`, `.claude/`, `README.md`).
-- **GHA `deploy-build.yml`:** en cada push a `main`, reconstruye y verifica los vídeos y ejecuta los gates de SEO, conservación y formulario. Sólo si pasan, espeja el sitio a **`build`**, excluyendo `docs/`, `.github/`, `.claude/`, `.openai/`, `node_modules/`, `.gitignore` y `README.md`.
-- **Hostinger:** Git deploy conectado a la branch **`build`**, dir `public_html`, con deploy key read-only + webhook (auto-deploy en cada push a `build`).
-- **GitHub Pages:** apagado — Hostinger es producción.
+- **Repositorio:** `bookacorner-dev/crenex-website-preview`, HTML/CSS/JS estático. Antes de validar se reconstruyen los seis MP4 originales con `python3 docs/assemble_media.py`; ver `docs/media-source.md`.
+- **main** contiene las fuentes y la documentación. La Action `deploy-build.yml` valida y publica el bundle a **build**, excluyendo `docs/`, `.github/`, `.claude/`, `.openai/`, `node_modules/`, `__pycache__/`, `.gitignore` y `README.md`.
+- **Hostinger:** conexión Git existente a `build`, raíz `public_html`, deploy key read-only y URL de webhook de la integración legacy. GitHub Pages está apagado.
+- **3 de diciembre de 2026:** los builds de PR 21 y PR 22 necesitaron Deploy manual desde la conexión existente. Los archivos públicos se verificaron después. La causa del disparador automático no quedó demostrada y no se declara reparado.
 
-## Publicar un cambio
+## Publicar un cambio autorizado
 
-1. Branch feature desde `main`; editás los `.html` / `assets`.
-2. Si agregás/quitás/renombrás una página → actualizá **`sitemap.xml`** (y `robots.txt` si corresponde) a mano.
-3. Ejecutar `python3 docs/assemble_media.py`, `python3 docs/check_seo.py`, `python3 docs/check_release.py` y `node --test docs/check_demo_measurement.cjs`; revisar JS y la versión de escritorio/móvil. PR con checks correctos → merge a `main`.
-4. El GHA corre solo → actualiza `build` → Hostinger pulea → **live en ~1-2 min**.
-5. Verificar en `https://crenex.io`.
+1. Crear una rama desde main y revisar el cambio. Si se agregan, quitan o renombran páginas, actualizar `sitemap.xml` y, si corresponde, `robots.txt`.
+2. Ejecutar los controles previos:
 
-## Verificar un lanzamiento autorizado (end-to-end)
+   ```bash
+   python3 docs/assemble_media.py
+   python3 docs/check_seo.py
+   python3 docs/check_release.py
+   python3 -m unittest discover -s docs -p 'test_deploy_guard.py'
+   node --test docs/check_demo_measurement.cjs
+   node --test docs/check_strips_runtime.cjs
+   ```
+
+   La Action también comprueba la sintaxis de todos los JS. Revisar la presentación en escritorio y móvil cuando el cambio pueda afectar al diseño.
+3. PR con controles correctos → merge a main. El workflow sólo publica desde `refs/heads/main`, incluido `workflow_dispatch`; un dispatch desde otra rama se omite. Un job preflight de lectura comprueba la vigencia antes de habilitar el job de publicación y su grupo de concurrencia. Así una solicitud ya antigua se descarta antes de poder cancelar un despliegue actual. Justo antes de escribir build se comprueba de nuevo que main siga siendo el commit de esta ejecución; una reejecución antigua no publica.
+4. Justo antes de publicar, la Action vuelve a leer main. Si la ejecución ha quedado antigua (incluido un rerun), omite el publicador y la comprobación pública con estado `superseded`; guarda `prepublish.json`. Si no puede leer main, no publica. Cuando la referencia sigue vigente, publica el bundle validado a build. Ese paso demuestra **build publicado**, no activación en Hostinger.
+5. La guardia posterior compara el dominio con el bundle. `verified` demuestra **archivos de producción verificados** dentro del alcance indicado abajo.
+6. Una vez observada la versión esperada, ejecutar una vez el gate completo de routing:
+
+   ```bash
+   python3 docs/check_seo.py --base-url https://crenex.io
+   ```
+
+No introducir cambios triviales ni usar un dispatch para probar el pipeline. Tanto el push/merge a main como el dispatch sobre main pueden iniciar una publicación. Un HTTP 2xx o ping del webhook sólo acredita recepción, no instalación del bundle.
+
+## Guardia de producción
+
+`docs/check_production_deploy.py` se ejecuta después de publicar build. Sólo hace GET; no publica, no envía formularios y no reintenta un despliegue.
+
+- Construye un manifiesto del bundle: hash exacto de HTML, CSS, JS, XML, TXT, JSON, VTT y webmanifest, más otros recursos de hasta 256 KiB. Usa las versiones de query referenciadas por el HTML.
+- Los seis MP4 se comprueban con `Range: bytes=0-31`: exige HTTP 206, `video/mp4`, tamaño total y prefijo esperado. Esto **no es un hash HTTP del vídeo completo**. No descarga los demás recursos grandes; el informe enumera los excluidos.
+- Comprueba acceso denegado (403 o 404) a rutas internas y 404/noindex sin canonical para las cuatro rutas históricas retiradas.
+- Hace una pasada completa, consulta después sólo los recursos pendientes y exige otra pasada completa antes de cerrar cuando ha habido discrepancias. Máximo cuatro solicitudes simultáneas; 240 segundos de espera, con peticiones de hasta 10 segundos y consultas breves de referencia. El paso de Actions tiene además un límite total de cinco minutos. No ejecuta las 127 comprobaciones de redirección dentro del polling.
+- Consulta el SHA actual de main antes y después de cada pasada. Si difiere del SHA de la ejecución, devuelve `superseded` y exit 0; no declara verificado ese lanzamiento. Un fallo al leer main impide declarar éxito.
+- Registra el SHA fuente, el SHA de build observado tras el publicador (o el error de esa lectura), el hash del manifiesto, los intentos y los últimos resultados. Incluye número de recursos y bytes previstos por pasada completa.
+- Guarda el control previo en `RUNNER_TEMP/production-verification/prepublish.json` y la evidencia posterior en `RUNNER_TEMP/production-verification/report.json`. El artefacto `production-verification-<run_id>-<attempt>` se conserva 30 días en Actions y el resumen del job distingue el resultado. La evidencia nunca se añade al bundle.
+
+| Resultado | Significado y siguiente paso |
+| --- | --- |
+| `verified` | Los recursos cubiertos coinciden con el bundle mientras main sigue siendo el esperado. Ejecutar el gate HTTP de routing una vez para el cierre. |
+| `timed_out` | No se obtuvo una pasada completa coincidente dentro del plazo. Revisar discrepancias y ejecución de Hostinger. El build ya puede estar publicado. |
+| `superseded` | Main avanzó; la ejecución nueva debe verificar su versión. No presentar este estado como fallo de propagación ni éxito de producción. |
+| `verification_error` | No se pudo construir o completar la verificación, por ejemplo por fallo de acceso de lectura a main. Revisar el error sin atribuirlo automáticamente a Hostinger. |
+
+Si sólo cambian docs o workflows, el bundle puede ser idéntico al ya servido: `verified` no prueba que el webhook haya disparado una ejecución. Para demostrar la automatización hacen falta la entrega del evento a build y su ejecución en Hostinger.
+
+La acción de publicación está fijada al commit `ac113f6bfe8896e85a373534242c949a7ea74c98`, usado con éxito el 3 de diciembre. Los logs advertían Node.js 20 obsoleto y ejecución forzada en Node.js 24. Revisar compatibilidad al actualizarla; esa advertencia no fue un fallo de publicación a build.
+
+## Cuando build está publicado y el dominio sigue antiguo
+
+1. Comprobar la conexión existente en hPanel → crenex.io → Git: repositorio, rama build, raíz y última salida. No recrear el repositorio ni cambiar la clave por hipótesis.
+2. Para la integración legacy, contrastar privadamente la URL del webhook y su estado/suscripción a push. Revisar una entrega cuyo `ref` sea `refs/heads/build` y cuyo `after` sea el build vigente. No guardar URLs de webhook, tokens ni payloads completos en el informe.
+3. Distinguir entrega inexistente, fallida o aceptada sin ejecución. Revisar el error concreto. La documentación de GITHUB_TOKEN sobre nuevos workflows de Actions no basta para atribuirle un fallo de webhook externo.
+4. Si el lanzamiento está autorizado, usar **Deploy** en la conexión existente como fallback y comprobar los archivos y el gate HTTP. Esto publica el bundle disponible; no repara ni demuestra el disparador automático.
+5. Guardar la evidencia posterior junto al recibo del lanzamiento. El fallo previo de la guardia queda como evidencia de ese intento; no hace falta volver a publicar sólo para convertirlo en verde.
+
+Para una comprobación posterior de un bundle ya preparado, sin publicación:
 
 ```bash
-# Tras fusionar el PR aprobado, ver la Action correr.
-gh run watch                    # o pestaña Actions
-
-# 3) confirmar que build se actualizó
-git fetch origin && git log -1 origin/build --format='%ci %s'
-
-# 4) confirmar que Hostinger deployó (esperar ~1-2 min)
-python3 docs/check_seo.py --base-url https://crenex.io
+python3 docs/check_production_deploy.py \
+  --bundle "$BUNDLE_DIR" \
+  --source-sha "$EXPECTED_SOURCE_SHA" \
+  --repository bookacorner-dev/crenex-website-preview \
+  --report "$RUNNER_TEMP/production-verification/report.json"
 ```
-Manual sin merge: **Actions → "Publish to build" → Run workflow** (`workflow_dispatch`).
 
-Tanto el merge/push a `main` como el dispatch manual publican en producción. No usar cambios triviales ni dispatch para probar el pipeline. Comprobar además los seis vídeos (tipo MP4, Range), los subtítulos y los hashes del HTML publicado; que la Action termine correctamente no demuestra por sí solo que Hostinger haya actualizado el dominio.
+Las variables deben identificar el bundle y commit revisados, y un directorio de evidencia fuera del bundle. La lectura del repositorio usa `GH_TOKEN` o `GITHUB_TOKEN` si ya está disponible; no se imprime ni se envía al dominio público. Una credencial no es necesaria para un repositorio público, pero el límite de lectura anónima puede impedir la verificación.
 
-> Si el paso 4 no refleja el cambio: revisá que el **webhook/auto-deployment** esté activo en hPanel → crenex.io → Git. Si no, en hPanel hay un botón "Deploy" para pullear a mano.
+## Reglas de conservación
 
-## Reglas / gotchas (no romper)
-
-- El **`.htaccess` NO lleva rewrite tipo SPA** — es un sitio multi-página; un rewrite `→ index.html` genera soft-404s (malos para SEO). Ver headers de seguridad en el `.htaccess`.
-- **`noindex` solo en preview.** En producción = `index,follow`.
-- **Nada sensible en el `build`:** el workflow ya strippea `docs/`/`.github/`/`.claude/`/`README`. Si agregás carpetas nuevas con material interno, sumalas al `--exclude` del workflow.
-- **Deploy key de Hostinger = read-only.** El push a `build` lo hace la Action, no Hostinger.
+- `.htaccess` sin rewrite SPA: se conservan las 47 redirecciones finitas, las páginas canónicas y los 404 reales.
+- Producción mantiene `index,follow`; los errores permanecen `noindex`, sin canonical hacia Home.
+- No se publica material interno. El workflow lo excluye y el manifiesto rechaza las raíces internas conocidas si aparecen en el bundle.
+- Los seis vídeos se ensamblan y validan antes de publicar; se conservan fuentes, subtítulos y controles.
+- La deploy key de Hostinger es read-only. No se cambian DNS, rama ni ruta de instalación como medida de diagnóstico.
+- El formulario y la medición se conservan mediante sus controles de comportamiento y el baseline revisado. No se envían formularios comerciales para verificar un deploy.
 
 ## Rollback
 
-- **Rápido:** revertí el commit en `main` (`git revert`) → el GHA redeploya el estado anterior.
-- **Referencia previa al lanzamiento v23:** `741c7692c9ea6b2aa12e455b357b93c5ea5ef928`. Revertir el commit de lanzamiento restaura también los workflows anteriores; no cambiar el DNS ni la rama de Hostinger.
-- **Manual:** Hostinger File Manager → restaurar backup de `public_html`.
-- El DNS nunca cambia (crenex.io ya apunta a Hostinger) → el rollback es de contenido, inmediato.
+Un revert autorizado en main prepara y publica el bundle anterior a build. Su activación en Hostinger también necesita verificación; usar el fallback manual si corresponde. No se promete activación inmediata.
 
-## Setup inicial (referencia — ya hecho)
+La referencia previa al lanzamiento v23 es `741c7692c9ea6b2aa12e455b357b93c5ea5ef928`. Revertir el lanzamiento también restaura workflows anteriores: revisar ese efecto. La restauración de un backup de public_html es otra operación de publicación y requiere verificar sus archivos. El DNS no cambia.
 
-1. Deploy key `hostinger` (read-only) en el repo (Settings → Deploy keys).
-2. hPanel → crenex.io → Git: `git@github.com:bookacorner-dev/crenex-website-preview.git`, branch `build`, dir `public_html`, auto-deploy ON.
-3. GitHub Pages → None.
+## Referencias
 
-## Pendientes conocidos
+- [Hostinger: integración legacy y webhook](https://www.hostinger.com/es/support/1583302-como-implementar-un-repositorio-git-en-hostinger/)
+- [GitHub: diagnóstico de webhooks](https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/troubleshooting-webhooks)
+- [GitHub: alcance de GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)
+- `docs/media-source.md`, `docs/seo-routing.md` y `docs/analytics.md`.
 
-- Email `formsubmit.co/gaston@crenex.io` expuesto en `demo.html` → migrar a endpoint hasheado de FormSubmit (P3).
+## Pendiente ajeno a esta guardia
 
----
-
-## Instrucciones para ChatGPT / otro LLM (copiar-pegar como contexto)
-
-> Sos un asistente de DevOps ayudando a mantener **crenex.io**, un sitio web **estático** (HTML/CSS/JS y seis vídeos originales ensamblados desde `docs/video-source/`) en el repo `bookacorner-dev/crenex-website-preview`. Ejecutar `python3 docs/assemble_media.py` antes de validar o servir un checkout nuevo.
-> **Deploy:** cada push/merge a `main` dispara una GitHub Action (`.github/workflows/deploy-build.yml`) que espeja el sitio (sin `docs/`, `.github/`, `.claude/`, `README.md`) a la branch **`build`**. Hostinger tiene un Git deploy conectado a `build` que publica a `public_html` por webhook. GitHub Pages está apagado.
-> **Para publicar un cambio:** branch desde main → editar HTML/assets → si cambian páginas, actualizar `sitemap.xml`/`robots.txt` a mano → PR → merge a main. El deploy es automático (~1-2 min).
-> **Reglas:** el `.htaccess` NO debe tener rewrite SPA (es multi-página); en producción las páginas van con `index,follow` (nunca `noindex`); nunca poner material interno en el `build` (docs va strippeado); la deploy key de Hostinger es read-only.
-> **Rollback:** `git revert` en main → redeploy automático. **Verificar** siempre en `https://crenex.io` con `curl -sI` (headers) y navegando las páginas.
+El endpoint comercial de FormSubmit permanece sin cambios. Una eventual migración a un endpoint hasheado necesita su propio alcance y validación funcional.

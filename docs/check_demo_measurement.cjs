@@ -80,6 +80,7 @@ test('blocked session storage does not prevent enquiries or pretend to verify su
 });
 function analytics({choice,query='',hostname='crenex.io',referrer='',blocked=false,pagePath='/demo.html',sessionStore,sessionSeed={},now=time}={}) {
   const win=new Node(), document=new Node(), head=new Node(), body=new Node(), footer=new Node();
+  const clock={now,advance(milliseconds){this.now+=milliseconds;}};
   const local=storage(choice ? {[choiceKey]:JSON.stringify(choice)} : {},blocked), session=sessionStore || storage(sessionSeed,blocked);
   const location=new URL('https://'+hostname+pagePath+query); location.reload=()=>{location.reloaded=true;};
   let panel;
@@ -95,8 +96,8 @@ function analytics({choice,query='',hostname='crenex.io',referrer='',blocked=fal
   };
   // Supply a test ID to exercise consent independently from the external account setup.
   const code=analyticsCode.replace(/const measurementId = '[^']*';/,"const measurementId = 'G-TEST123';");
-  vm.runInNewContext(code,{window:win,document,localStorage:local,sessionStorage:session,location,URL,Date:class extends Date{static now(){return now;}}});
-  return {win,head,body,footer,panel,local,session,location,document};
+  vm.runInNewContext(code,{window:win,document,localStorage:local,sessionStorage:session,location,URL,Date:class extends Date{static now(){return clock.now;}}});
+  return {win,head,body,footer,panel,local,session,location,document,clock};
 }
 test('no tag or analytics events before consent, including after rejection',()=>{
   const a=analytics(); assert.equal(a.head.children.length,0); assert.equal(a.panel.hidden,false); assert.equal(a.win.crenexAnalytics.track('generate_lead'),false); assert.equal(a.session.getItem(sourceKey),null);
@@ -271,4 +272,98 @@ test('blocked storage does not prevent consented measurement of the current expl
   a.panel.querySelectorAll()[1].emit('click');
   assert.equal(a.head.children.length,1); assert.equal(config(a).campaign_source,'partner');
   assert.equal(config(a).campaign_medium,'email');
+});
+
+const attributionIdleLimit=30*60*1000;
+test('an idle open page expires local attribution without extending or withdrawing consent',()=>{
+  const a=analytics({choice:grantedChoice,query:'?utm_source=partner&utm_medium=email&utm_campaign=launch'});
+  const consent=a.local.getItem(choiceKey);
+  a.clock.advance(attributionIdleLimit-1);
+  assert.equal(a.win.crenexAnalytics.attribution().source,'partner');
+  assert.equal(JSON.parse(a.session.getItem(sourceKey)).at,time);
+  a.clock.advance(1);
+  assert.deepEqual(Object.keys(a.win.crenexAnalytics.attribution()),[]);
+  assert.equal(a.session.getItem(sourceKey),null);
+  assert.equal(a.local.getItem(choiceKey),consent);
+  assert.equal(a.win['ga-disable-G-TEST123'],false);
+  assert.deepEqual(eventNames(a),['page_view']);
+  // The actual form omits stale fields and remains usable after the page idles.
+  a.clock.advance(1);
+  const form=demo({analyticsApi:a.win.crenexAnalytics});
+  assert.equal(form.form.emit('submit').prevented,undefined);
+  assert.equal(form.attribution.every(input=>input.disabled===true),true);
+  assert.deepEqual(eventNames(a),['page_view','demo_submit_attempt']);
+  assert.equal(a.session.getItem(sourceKey),null);
+});
+
+test('a consented event renews active attribution and preserves its landing on navigation',()=>{
+  const shared=storage();
+  const a=analytics({choice:grantedChoice,pagePath:'/specialty-leasing.html',query:'?utm_source=partner&utm_medium=email&utm_campaign=launch',sessionStore:shared});
+  a.clock.advance(25*60*1000);
+  assert.equal(a.win.crenexAnalytics.track('demo_cta_click','content'),true);
+  assert.equal(JSON.parse(shared.getItem(sourceKey)).at,a.clock.now);
+  assert.equal(JSON.parse(shared.getItem(sourceKey)).landing_page,'/specialty-leasing.html');
+  a.clock.advance(10*60*1000);
+  assert.equal(a.win.crenexAnalytics.attribution().campaign,'launch');
+  const next=analytics({choice:grantedChoice,referrer:'https://crenex.io/specialty-leasing.html',sessionStore:shared,now:a.clock.now});
+  assert.equal(config(next).campaign_source,'partner');
+  assert.equal(config(next).campaign_medium,'email');
+  assert.equal(next.win.crenexAnalytics.attribution().landing_page,'/specialty-leasing.html');
+});
+
+test('an event after the idle boundary cannot revive expired in-page campaign or referrer context',()=>{
+  for(const entry of [{query:'?utm_source=partner&utm_medium=email&utm_campaign=launch'},{referrer:'https://www.google.com/search?q=software'}]) {
+    const shared=storage();
+    const a=analytics({choice:grantedChoice,pagePath:'/specialty-leasing.html',sessionStore:shared,...entry});
+    a.clock.advance(attributionIdleLimit+1);
+    // Exercise event-first expiry, before any getter has cleared the source.
+    assert.equal(a.win.crenexAnalytics.track('demo_cta_click','content'),true);
+    assert.equal(shared.getItem(sourceKey),null);
+    assert.deepEqual(Object.keys(a.win.crenexAnalytics.attribution()),[]);
+    a.panel.querySelectorAll()[1].emit('click');
+    assert.deepEqual(Object.keys(a.win.crenexAnalytics.attribution()),[]);
+    assert.deepEqual(eventNames(a),['page_view','demo_cta_click']);
+    // A later internal page can establish its own context, but cannot recover the old source.
+    const next=analytics({choice:grantedChoice,referrer:'https://crenex.io/specialty-leasing.html',sessionStore:shared,now:a.clock.now});
+    noCampaignOverrides(next);
+    assert.equal(next.win.crenexAnalytics.attribution().source,'');
+    assert.equal(next.win.crenexAnalytics.attribution().medium,'');
+    assert.equal(next.win.crenexAnalytics.attribution().campaign,'');
+    assert.equal(next.win.crenexAnalytics.attribution().landing_page,'/demo.html');
+  }
+});
+
+test('unsupported events and withdrawn consent do not renew attribution',()=>{
+  const a=analytics({choice:grantedChoice,query:'?utm_source=partner'});
+  a.clock.advance(attributionIdleLimit-1);
+  assert.equal(a.win.crenexAnalytics.track('unknown_event'),false);
+  assert.equal(JSON.parse(a.session.getItem(sourceKey)).at,time);
+  a.clock.advance(1);
+  assert.deepEqual(Object.keys(a.win.crenexAnalytics.attribution()),[]);
+  assert.deepEqual(eventNames(a),['page_view']);
+  const withdrawn=analytics({choice:grantedChoice,query:'?utm_source=partner'});
+  withdrawn.clock.advance(10*60*1000);
+  withdrawn.panel.querySelectorAll()[0].emit('click');
+  const consent=withdrawn.local.getItem(choiceKey);
+  withdrawn.clock.advance(25*60*1000);
+  assert.equal(withdrawn.win.crenexAnalytics.track('demo_form_start'),false);
+  assert.deepEqual(Object.keys(withdrawn.win.crenexAnalytics.attribution()),[]);
+  assert.equal(withdrawn.session.getItem(sourceKey),null);
+  assert.equal(withdrawn.local.getItem(choiceKey),consent);
+  assert.equal(JSON.parse(consent).value,'denied');
+  assert.equal(withdrawn.win['ga-disable-G-TEST123'],true);
+});
+
+test('blocked storage retains active in-memory context but respects the idle boundary',()=>{
+  const a=analytics({blocked:true,query:'?utm_source=partner&utm_medium=email'});
+  a.panel.querySelectorAll()[1].emit('click');
+  a.clock.advance(25*60*1000);
+  assert.equal(a.win.crenexAnalytics.track('demo_form_start'),true);
+  a.clock.advance(attributionIdleLimit-1);
+  assert.equal(a.win.crenexAnalytics.attribution().source,'partner');
+  a.clock.advance(1);
+  assert.deepEqual(Object.keys(a.win.crenexAnalytics.attribution()),[]);
+  assert.equal(a.win.crenexAnalytics.track('demo_submit_attempt'),true);
+  assert.deepEqual(Object.keys(a.win.crenexAnalytics.attribution()),[]);
+  assert.equal(a.win['ga-disable-G-TEST123'],false);
 });

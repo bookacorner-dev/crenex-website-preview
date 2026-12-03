@@ -337,27 +337,44 @@
     st.paused = paused;
     const b = s.parentElement.querySelector('.strips-pause'); if (b){ b.setAttribute('aria-pressed', paused); b.querySelector('span').textContent = paused ? 'Play' : 'Pause'; }
     st.t0 = performance.now();
+    if (st.sync) st.sync(!paused);
   }
   function stripsMount(s){
     if (stripState.has(s)) return;
-    const st = {paused: reduce(), hover:false, t0: performance.now()}; stripState.set(s, st);
-    if (reduce()){ stripsPause(s, true); }
-    s.addEventListener('mouseenter', () => st.hover = true); s.addEventListener('mouseleave', () => { st.hover = false; st.t0 = performance.now() - (st.elapsed || 0); });
-    s.addEventListener('focusin', () => st.hover = true); s.addEventListener('focusout', () => st.hover = false);
+    const st = {paused: reduce(), hover:false, t0: performance.now(), raf:null}; stripState.set(s, st);
+    const mobile = window.matchMedia('(max-width:640px)');
     const bar = s.parentElement.querySelector('.strips-progress i');
+    const canRun = () => document.body.contains(s) && !st.paused && !st.hover && !document.hidden && !mobile.matches;
     const tick = now => {
-      if (!document.body.contains(s)) return;
-      if (!st.paused && !st.hover && !document.hidden && !window.matchMedia('(max-width:640px)').matches){
-        st.elapsed = now - st.t0;
-        if (bar) bar.style.width = Math.min(100, st.elapsed / STRIP_MS * 100) + '%';
-        if (st.elapsed >= STRIP_MS){
-          const list = Array.from(s.querySelectorAll('.strip')); const i = list.findIndex(x => x.classList.contains('is-active'));
-          stripGo(s, list[(i + 1) % list.length]);
-        }
-      } else { st.t0 = now - (st.elapsed || 0); }
-      requestAnimationFrame(tick);
+      st.raf = null;
+      if (!canRun()) return;
+      st.elapsed = now - st.t0;
+      if (bar) bar.style.width = Math.min(100, st.elapsed / STRIP_MS * 100) + '%';
+      if (st.elapsed >= STRIP_MS){
+        const list = Array.from(s.querySelectorAll('.strip')); const i = list.findIndex(x => x.classList.contains('is-active'));
+        stripGo(s, list[(i + 1) % list.length]);
+      }
+      st.raf = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    st.sync = (restart = false) => {
+      if (!canRun()){
+        if (st.raf !== null) cancelAnimationFrame(st.raf);
+        st.raf = null;
+      } else if (st.raf === null){
+        // Unblocked Play restarts the period; temporary blockers keep its progress.
+        if (!restart) st.t0 = performance.now() - (st.elapsed || 0);
+        st.raf = requestAnimationFrame(tick);
+      }
+    };
+    s.addEventListener('mouseenter', () => { st.hover = true; st.sync(); });
+    s.addEventListener('mouseleave', () => { st.hover = false; st.sync(); });
+    s.addEventListener('focusin', () => { st.hover = true; st.sync(); });
+    s.addEventListener('focusout', () => { st.hover = false; st.sync(); });
+    const sync = () => st.sync();
+    document.addEventListener('visibilitychange', sync);
+    if (mobile.addEventListener) mobile.addEventListener('change', sync);
+    else mobile.addListener(sync);
+    if (st.paused) stripsPause(s, true); else st.sync();
   }
 
   /* ---------- Team week ---------- */

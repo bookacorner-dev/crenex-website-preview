@@ -2,7 +2,7 @@
 # [CD] Publica el sitio estático a producción (crenex.io / Hostinger).
 #   push/merge a main → espeja el sitio a la branch `build` (strippeando docs/,
 #   .github/, .claude/, README) → Hostinger (Git deploy conectado a `build`)
-#   publica a public_html por webhook.
+#   publica a public_html por webhook; la guardia confirma los archivos servidos.
 # Sin build step: el repo ya es HTML/CSS/JS final. Runbook: docs/deploy-runbook.md
 # ─────────────────────────────────────────────────────────────────────────────
 name: "[CD] 🚀 Deploy · publish to build (Hostinger)"
@@ -16,19 +16,41 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: deploy-build
-  cancel-in-progress: true
-
 env:
   DEPLOY_BRANCH: build
   BUNDLE_DIR: _bundle
 
 jobs:
+  # Un rerun antiguo se descarta antes de entrar al grupo que cancela despliegues.
+  preflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      current: ${{ steps.source-current.outputs.current }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check publication request is still current
+        id: source-current
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 docs/check_production_deploy.py \
+            --source-only \
+            --source-sha "$EXPECTED_SOURCE_SHA" \
+            --report "$RUNNER_TEMP/production-verification/preflight.json"
+
   # ───────────────────────────────────────────────────────────────────────────
   # Arma el bundle publicable (strip repo-only) y lo espeja a la branch `build`.
   # ───────────────────────────────────────────────────────────────────────────
   publish:
+    needs: preflight
+    if: needs.preflight.outputs.current == 'true'
+    concurrency:
+      group: deploy-build-main
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -39,8 +61,10 @@ jobs:
           python3 docs/assemble_media.py
           python3 docs/check_seo.py
           python3 docs/check_release.py
+          python3 -m unittest discover -s docs -p 'test_deploy_guard.py'
           for file in assets/js/*.js static/*.js; do node --check "$file"; done
           node --test docs/check_demo_measurement.cjs
+          node --test docs/check_strips_runtime.cjs
 
       - name: Armar bundle desplegable (strip archivos repo-only)
         run: |
@@ -59,11 +83,47 @@ jobs:
             ./ "$BUNDLE_DIR"/
           echo "Contenido del bundle:"; find "$BUNDLE_DIR" -maxdepth 1 | sort
 
+      - name: Check main is still the source being published
+        id: source-current
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 docs/check_production_deploy.py \
+            --source-only \
+            --bundle "$BUNDLE_DIR" \
+            --source-sha "$EXPECTED_SOURCE_SHA" \
+            --report "$RUNNER_TEMP/production-verification/prepublish.json"
+
       - name: Publicar bundle → branch ${{ env.DEPLOY_BRANCH }}
-        uses: s0/git-publish-subdir-action@develop
+        if: steps.source-current.outputs.current == 'true'
+        uses: s0/git-publish-subdir-action@ac113f6bfe8896e85a373534242c949a7ea74c98
         env:
           REPO: self
           BRANCH: ${{ env.DEPLOY_BRANCH }}
           FOLDER: ${{ env.BUNDLE_DIR }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MESSAGE: "Deploy build: ({sha}) {msg}"
+
+      - name: Verify published files in production
+        id: production-guard
+        if: steps.source-current.outputs.current == 'true'
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 docs/check_production_deploy.py \
+            --bundle "$BUNDLE_DIR" \
+            --source-sha "$EXPECTED_SOURCE_SHA" \
+            --timeout-seconds 240 \
+            --report "$RUNNER_TEMP/production-verification/report.json"
+
+      - name: Preserve production verification evidence
+        if: always() && steps.source-current.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: production-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/production-verification/*.json
+          if-no-files-found: warn
+          retention-days: 30

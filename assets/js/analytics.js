@@ -5,7 +5,7 @@
   const attributionKey = 'crenex.analytics.source.v2';
   const legacyAttributionKey = 'crenex.analytics.source.v1';
   const choiceLifetime = 180 * 24 * 60 * 60 * 1000;
-  const sessionLifetime = 30 * 60 * 1000;
+  const attributionLifetime = 30 * 60 * 1000;
   const production = location.hostname === 'crenex.io';
   const canonical = document.querySelector('link[rel="canonical"]')?.href;
   if (!canonical) return;
@@ -48,10 +48,14 @@
   const entryDirect = !document.referrer;
   const hasCampaign = campaign => Boolean(campaign.source || campaign.medium || campaign.name);
 
+  function isCurrentSource(context, now = Date.now()) {
+    return context && Number.isFinite(context.at) && now >= context.at && now - context.at < attributionLifetime;
+  }
+
   function readAttribution() {
     try {
       const stored = JSON.parse(sessionStorage.getItem(attributionKey));
-      if (!stored || !Number.isFinite(stored.at) || Date.now() < stored.at || Date.now() - stored.at >= sessionLifetime) return null;
+      if (!isCurrentSource(stored)) return null;
       if (typeof stored.landing_page !== 'string' || !/^\/(?!\/)[a-z0-9/_-]*(?:\.html)?$/i.test(stored.landing_page)) return null;
       return {
         at: stored.at, landing_page: stored.landing_page,
@@ -81,13 +85,23 @@
     } catch (_) {}
   }
 
+  function currentSource(now = Date.now()) {
+    if (!granted) return null;
+    if (isCurrentSource(source, now)) return source;
+    // A long-lived page must not keep expired context or rebuild it from its old entry.
+    source = {};
+    try { sessionStorage.removeItem(attributionKey); } catch (_) {}
+    return null;
+  }
+
   function attribution() {
-    if (!granted) return {};
-    const campaign = source.campaign || {};
-    const direct = source.direct && !hasCampaign(campaign) && !source.referrer;
+    const current = currentSource();
+    if (!current) return {};
+    const campaign = current.campaign;
+    const direct = current.direct && !hasCampaign(campaign) && !current.referrer;
     return {
-      landing_page: source.landing_page,
-      source: campaign.source || (source.referrer ? new URL(source.referrer).hostname : direct ? '(direct)' : ''),
+      landing_page: current.landing_page,
+      source: campaign.source || (current.referrer ? new URL(current.referrer).hostname : direct ? '(direct)' : ''),
       // A referrer hostname alone is not a verified acquisition medium or GA4 channel.
       medium: campaign.medium || (direct ? '(none)' : ''),
       campaign: campaign.name || ''
@@ -146,6 +160,13 @@
 
   function track(name, placement) {
     if (!granted || !loaded || !events.has(name)) return false;
+    const now = Date.now();
+    const current = currentSource(now);
+    if (current) {
+      // Only an accepted current event extends live context; reads never extend it.
+      current.at = now;
+      try { sessionStorage.setItem(attributionKey, JSON.stringify(current)); } catch (_) {}
+    }
     const params = { page_location: pageUrl, page_path: page };
     if (['header', 'footer', 'content'].includes(placement)) params.placement = placement;
     if (name === 'generate_lead') params.method = 'demo_form_provider_return';

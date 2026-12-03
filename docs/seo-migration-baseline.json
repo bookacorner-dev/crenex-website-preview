@@ -81,6 +81,14 @@
         "/casual-mall-leasing-australia-outlook-trends-2025": "/blog/casual-mall-leasing-in-australia-2026.html"
       },
       "reason": "Six reviewed historical URLs have relevant current destinations. All 41 earlier mappings remain unchanged. Four unresolved historical paths continue to return a real 404; no wildcard or homepage fallback. Decision evidence is summarized in docs/seo-routing.md."
+    },
+    {
+      "date": "2026-12-03",
+      "scope": "runtime_assets",
+      "files": [
+        "assets/js/analytics.js"
+      ],
+      "reason": "Reviewed technical expiry correction: enforce the existing 30-minute local attribution timeout on getters and accepted events in a long-lived page; renew only current consented context and never revive expired entry data. Preserve consent, event names, parameter allowlist, landing context, native referrer attribution and form behavior. Five new clock-controlled regressions pass with all 27 measurement cases. No editorial content changes."
     }
   ],
   "canonical_urls": [
@@ -162,7 +170,7 @@
     "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-inline-05.webp": "f45ce5767d352f27cf32904d6209a6951bba79211424071f177d0a067e164b81"
   },
   "runtime_assets": {
-    "assets/js/analytics.js": "b69c497347ddf2813a0a138b8e203a9c5037a963e971aca300821d9fcbcdb81a",
+    "assets/js/analytics.js": "99150cec6e598c08799ac688991a20a947456711b91cafa9afa1bfceeea5d780",
     "assets/css/measurement.css": "cb3ab9adc6c6d48c531753f697880496bd328caedc21c31487f61521a0815a63",
     "assets/js/demo-form.js": "8b8ca84f325d32dccb1aa7d5916411ceed7c9ea6662a0047620f216b36a05305"
   },
