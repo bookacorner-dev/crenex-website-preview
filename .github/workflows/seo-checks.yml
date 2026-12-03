@@ -19,6 +19,8 @@ jobs:
         run: python3 docs/check_seo.py
       - name: Check migration preservation and production integrations
         run: python3 docs/check_release.py
+      - name: Check image and video source contracts
+        run: python3 -m unittest discover -s docs -p 'test_release_markup.py'
       - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js static/*.js; do node --check "$file"; done

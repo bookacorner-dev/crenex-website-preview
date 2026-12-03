@@ -29,14 +29,27 @@ def digest(value):
 
 
 class Tags(HTMLParser):
+    VOID = frozenset('area base br col embed hr img input link meta param source track wbr'.split())
+
     def __init__(self, text):
-        super().__init__(); self.tags = []; self.feed(text)
+        super().__init__()
+        self.tags, self.ancestors, self.stack = [], [], []
+        self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
+        self.ancestors.append(tuple(self.stack))
+        if tag not in self.VOID:
+            self.stack.append(tag)
 
-    def get(self, tag):
-        return [attrs for name, attrs in self.tags if name == tag]
+    def handle_endtag(self, tag):
+        if tag in self.stack:
+            index = len(self.stack) - 1 - self.stack[::-1].index(tag)
+            del self.stack[index:]
+
+    def get(self, tag, within=None):
+        return [attrs for (name, attrs), parents in zip(self.tags, self.ancestors)
+                if name == tag and (within is None or within in parents)]
 
 
 def regions(text):
@@ -130,8 +143,8 @@ def check():
     for path, expected in baseline['videos'].items():
         page = Tags((ROOT / path).read_text())
         require(len(page.get('video')) == 1 and 'controls' in page.get('video')[0], path + ': video controls missing')
-        require([a.get('src') for a in page.get('source')] == [expected['source']], path + ': wrong video source')
-        tracks = page.get('track')
+        require([a.get('src') for a in page.get('source', within='video')] == [expected['source']], path + ': wrong video source')
+        tracks = page.get('track', within='video')
         require(len(tracks) == 1 and tracks[0].get('src') == expected['captions'] and tracks[0].get('srclang') == 'en' and tracks[0].get('kind') == 'captions', path + ': captions missing/wrong')
         with local(expected['source']).open('rb') as video:
             require(b'ftyp' in video.read(32), path + ': source is not an MP4 payload')
@@ -140,10 +153,10 @@ def check():
     require(len(baseline['videos']) == 6 and len({v['source'] for v in baseline['videos'].values()}) == 6, 'Expected six distinct approved videos')
     require(not Tags((ROOT / 'ai-agent.html').read_text()).get('video'), 'AI must not reuse the generic home video')
     mapping = json.loads((ROOT / 'docs/seo-redirects.json').read_text())
-    require(mapping == baseline['redirects'] and len(mapping) == 47, 'Reviewed redirect inventory changed')
-    require(redirects((ROOT / '.htaccess').read_text()) == mapping, 'Apache rules do not implement exactly the 47 mappings')
+    require(mapping == baseline['redirects'] and len(mapping) == 49, 'Reviewed redirect inventory changed')
+    require(redirects((ROOT / '.htaccess').read_text()) == mapping, 'Apache rules do not implement exactly the 49 mappings')
     print(f'PASS: 20 preserved URLs, 6 articles + index, {len(baseline["blog_images"])} unchanged blog images, '
-          f'{len(urls)} consent integrations, real demo POST, 6 captioned videos, 47 finite redirects and 404.')
+          f'{len(urls)} consent integrations, real demo POST, 6 captioned videos, 49 finite redirects and 404.')
 
 
 if __name__ == '__main__':

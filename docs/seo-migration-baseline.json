@@ -89,6 +89,15 @@
         "assets/js/analytics.js"
       ],
       "reason": "Reviewed technical expiry correction: enforce the existing 30-minute local attribution timeout on getters and accepted events in a long-lived page; renew only current consented context and never revive expired entry data. Preserve consent, event names, parameter allowlist, landing context, native referrer attribution and form behavior. Five new clock-controlled regressions pass with all 27 measurement cases. No editorial content changes."
+    },
+    {
+      "date": "2026-12-03",
+      "scope": "redirects",
+      "added": {
+        "/crenex-demo": "/demo.html",
+        "/privacy-policies": "/privacy-policy.html"
+      },
+      "reason": "Two reviewed functional aliases have explicit successors in the August audit and verified current Demo/Privacy destinations. Preserve all 47 earlier mappings unchanged; retain true 404 for the ten unresolved historical content/function paths. Archived capture references were found but original bodies were not recovered, so confidence is documentary and functional rather than identical content. No editorial, form, platform or runtime changes. Evidence and limits are summarized in docs/seo-routing.md."
     }
   ],
   "canonical_urls": [
@@ -248,7 +257,9 @@
     "/blog-checklist-shopping-mall-ready-for-digital-transformation": "/blog/checklist-is-your-shopping-mall-ready-for-digital-transformation.html",
     "/blog-guide-to-optimizing-lease-management-shopping-centers": "/blog/complete-guide-to-optimizing-lease-management-in-shopping-centers.html",
     "/trends-short-term-leasing-market-insights-2025": "/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html",
-    "/casual-mall-leasing-australia-outlook-trends-2025": "/blog/casual-mall-leasing-in-australia-2026.html"
+    "/casual-mall-leasing-australia-outlook-trends-2025": "/blog/casual-mall-leasing-in-australia-2026.html",
+    "/crenex-demo": "/demo.html",
+    "/privacy-policies": "/privacy-policy.html"
   },
   "launch_additions": "Twelve observed /solutions/ai-agent/*.html aliases plus /automation-ai.html; six approved films with English captions."
 }
