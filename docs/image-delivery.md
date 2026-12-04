@@ -41,10 +41,10 @@ The `<picture>` source is selected only at device pixel ratio ≤ 1 and either:
 - viewport width ≤ 640 CSS px; or
 - viewport width 641–1440 CSS px and height ≤ 922 CSS px.
 
-Other cases, including dense mobile screens and larger screens, use the unchanged
-original 1414 × 800 JPEG through the fallback `<img>`. Browsers without WebP or the
-matching media feature also retain that original. Existing loading and priority
-attributes remain on the image; no duplicate image preload is introduced.
+The next source offers the same full 1414 × 800 frame in AVIF. It serves dense
+mobile screens and larger screens whenever the 960-pixel WebP source is ineligible.
+The original JPEG in the fallback `<img>` serves browsers that cannot use either
+source. Loading and priority attributes remain on the image.
 
 ### Why the media conditions are conservative
 
@@ -57,7 +57,8 @@ On desktop, carousel height is `clamp(420px, 100svh - 420px, 640px)`. At the max
 eligible height of 922 px, the card is 502 px high. Including the largest existing
 1.08 image scale requires 542.16 source pixels vertically at DPR 1, within the
 543-pixel derivative. The maximum active-card width in the eligible range is also
-within 960 pixels, including that scale. Higher DPR always keeps the original.
+within 960 pixels, including that scale. Higher DPR always retains the source
+resolution.
 
 The photographs on the five vertical pages keep their existing JPEG sources;
 their taller, content-dependent heroes cannot safely use this Home-only bound.
@@ -73,14 +74,33 @@ For eligible screens requesting all five Home photographs:
 
 These are source transfer sizes, not a measured total page-load reduction. Native
 lazy-loading, cache state, viewport and browser source selection affect which
-resources are actually requested. Dense screens only gain the lossless-logo
-saving in this change. A second JPEG download can occur if the viewport later
-crosses a source-selection boundary; the original fallback is retained for
-appropriate resolution.
+resources are actually requested. A later viewport change can select a different
+source and cause another request.
+
+### Native-resolution AVIF on Home
+
+Five full-frame AVIFs total 881,776 bytes, saving 286,028 bytes (24.5%) against
+the five original JPEGs when all five native-resolution alternatives are requested.
+This saving applies to a different source selection from the 960-pixel WebP saving.
+The first Specialty Leasing photo drops from 204,972 to 144,982 bytes.
+
+The generator encodes the original RGB pixels at their existing 1414 × 800
+dimensions. It uses Pillow 13.0.0, libavif 1.4.2 with libaom 3.14.1, quality 75,
+speed 6, 4:2:0 chroma and one encoder thread. Exact output hashes identify the
+reviewed bytes. The first sixteen SHA256 digits form part of each AVIF filename.
+When an encoder or source changes, update the five references in Home to the
+newly generated filenames and preserve existing cached URLs.
+
+Each decoded AVIF meets a 40 dB PSNR floor and a 1.8/255 mean RGB error ceiling
+against its own full-frame JPEG. For delivery QA, confirm the original conditional
+WebP source is first, followed by AVIF and the JPEG image. Inspect the chosen source
+at both low and high display density, then check the public AVIF type, bytes and
+cache lifetime.
 
 ## Reproduction and verification
 
-Use a development environment with Pillow (not required by the deployed site):
+Use a development environment with Pillow and AVIF support (no image encoding
+is required by the deployed site):
 
 ```bash
 python3 docs/build_image_variants.py
@@ -121,9 +141,7 @@ The public PageSpeed UI subsequently returned a pre-publication reference on
 99 (LCP 0.721 s). This is one lab run of the previous release, not evidence that
 this image change improved performance. Field Core Web Vitals data was unavailable.
 
-Before publication, visually compare Home's carousel and logos at DPR 1 and a
-dense mobile viewport, and the unchanged-source vertical heroes. Check that the
-carousel still switches and the picture wrapper does not change geometry. After
-publication, the existing production guard and routing checks apply; measure PSI
-again if available. The earlier estimated 869 KiB opportunity is not reported as
-realized, and no LCP, ranking or conversion improvement is promised.
+The December 3 post-publication lab run after PR 24 measured mobile 96
+(LCP 2.626 s) and desktop 99 (LCP 0.532 s). Both December 3 runs predate the
+native-resolution AVIF work. A new run, if available, should be identified
+separately from these observations.

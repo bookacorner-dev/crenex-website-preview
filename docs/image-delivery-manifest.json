@@ -1,6 +1,7 @@
 {
   "source_commit": "fa8cae0118ee9009380da15e1151cf8e83f6c419",
   "webp_encoder": "1.6.0",
+  "libavif": "1.4.2",
   "images": [
     {
       "source": "assets/758cbd5b71e6ba182586.png",
@@ -214,6 +215,111 @@
       "psnr_db": 40.814238788042616,
       "mean_absolute_error_0_255": 1.5686962860650706,
       "max_absolute_error_0_255": 29
+    },
+    {
+      "source": "assets/scene-sl.jpg",
+      "variant": "assets/optimized/scene-sl-f2a24faaf766e663.avif",
+      "source_sha256": "9921f34086a9e8ebb1263688ec5fc24ebc3aa92b77c8cd2cb54e3c37bb16870b",
+      "variant_sha256": "f2a24faaf766e663dd0c2d452ee3cab29da4209670ad4624deec5f2d9115a5f3",
+      "source_bytes": 204972,
+      "variant_bytes": 144982,
+      "source_dimensions": [
+        1414,
+        800
+      ],
+      "variant_dimensions": [
+        1414,
+        800
+      ],
+      "mode": "native-photograph",
+      "comparison": "Original decoded RGB, full frame at native dimensions",
+      "psnr_db": 41.89089056130369,
+      "mean_absolute_error_0_255": 1.4669863861386139,
+      "max_absolute_error_0_255": 24
+    },
+    {
+      "source": "assets/scene-dc.jpg",
+      "variant": "assets/optimized/scene-dc-ebc05629c079b113.avif",
+      "source_sha256": "cd091ea8bb7867691da98b6120ee30eaa960596678269492741f4a799d6074da",
+      "variant_sha256": "ebc05629c079b113cf5c1966a05561f1ced2687b92b4ffda3f1548569b9273bc",
+      "source_bytes": 245330,
+      "variant_bytes": 195941,
+      "source_dimensions": [
+        1414,
+        800
+      ],
+      "variant_dimensions": [
+        1414,
+        800
+      ],
+      "mode": "native-photograph",
+      "comparison": "Original decoded RGB, full frame at native dimensions",
+      "psnr_db": 40.593213782278625,
+      "mean_absolute_error_0_255": 1.7068470061291843,
+      "max_absolute_error_0_255": 26
+    },
+    {
+      "source": "assets/scene-gp.jpg",
+      "variant": "assets/optimized/scene-gp-1b0a3c55fb50a6bb.avif",
+      "source_sha256": "2e361a3ee4fc3b03c28b9403d7fbf248fc8d39cf5c8c7677f1330953b4bbc7b1",
+      "variant_sha256": "1b0a3c55fb50a6bbfd7bec99a828642f94307b9dce4bd32dd239c2f79b7474d4",
+      "source_bytes": 218275,
+      "variant_bytes": 157139,
+      "source_dimensions": [
+        1414,
+        800
+      ],
+      "variant_dimensions": [
+        1414,
+        800
+      ],
+      "mode": "native-photograph",
+      "comparison": "Original decoded RGB, full frame at native dimensions",
+      "psnr_db": 41.36099078892822,
+      "mean_absolute_error_0_255": 1.4385398986327205,
+      "max_absolute_error_0_255": 30
+    },
+    {
+      "source": "assets/scene-cw.jpg",
+      "variant": "assets/optimized/scene-cw-164a89c54e751e70.avif",
+      "source_sha256": "c16a659600eb060c32dca04ae9c3cb3a90dcd9e9f1af831b14e6cd423f9b8e3c",
+      "variant_sha256": "164a89c54e751e70b608dc1ea7777a46c3ac0d6992d9dceb3f8e5081d9615309",
+      "source_bytes": 269556,
+      "variant_bytes": 204714,
+      "source_dimensions": [
+        1414,
+        800
+      ],
+      "variant_dimensions": [
+        1414,
+        800
+      ],
+      "mode": "native-photograph",
+      "comparison": "Original decoded RGB, full frame at native dimensions",
+      "psnr_db": 40.41580608806291,
+      "mean_absolute_error_0_255": 1.7592807048561998,
+      "max_absolute_error_0_255": 25
+    },
+    {
+      "source": "assets/scene-ma.jpg",
+      "variant": "assets/optimized/scene-ma-c7601d2a09638d86.avif",
+      "source_sha256": "822b75ce84f85687cc68740dc03eb7dff35f08c97925e773ac279527d0775724",
+      "variant_sha256": "c7601d2a09638d86712f5af9cbb8b7fc59cb453e205bfa0eeb5b21910a19cf43",
+      "source_bytes": 229671,
+      "variant_bytes": 179000,
+      "source_dimensions": [
+        1414,
+        800
+      ],
+      "variant_dimensions": [
+        1414,
+        800
+      ],
+      "mode": "native-photograph",
+      "comparison": "Original decoded RGB, full frame at native dimensions",
+      "psnr_db": 40.591765360906784,
+      "mean_absolute_error_0_255": 1.7305277581329561,
+      "max_absolute_error_0_255": 23
     }
   ]
 }
