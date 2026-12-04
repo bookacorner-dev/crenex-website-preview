@@ -106,6 +106,14 @@
         "assets/js/analytics.js"
       ],
       "reason": "Count only links to the public demo, including its form anchor. Exclude in-page accessibility and confirmation links on the demo and form anchors on other pages. A regression test covers origin, path, fragment and vertical click reporting."
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "redirects",
+      "added": {
+        "/advertising": "/industries.html"
+      },
+      "reason": "The public MRI partner profile links its Crenex for advertising resource to /advertising/. The Industries page documents advertising inventory, campaign dates, pricing and bookings. The existing /industries/advertising alias already points there."
     }
   ],
   "canonical_urls": [
@@ -267,7 +275,8 @@
     "/trends-short-term-leasing-market-insights-2025": "/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026.html",
     "/casual-mall-leasing-australia-outlook-trends-2025": "/blog/casual-mall-leasing-in-australia-2026.html",
     "/crenex-demo": "/demo.html",
-    "/privacy-policies": "/privacy-policy.html"
+    "/privacy-policies": "/privacy-policy.html",
+    "/advertising": "/industries.html"
   },
   "launch_additions": "Twelve observed /solutions/ai-agent/*.html aliases plus /automation-ai.html; six approved films with English captions."
 }

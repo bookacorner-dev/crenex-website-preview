@@ -6,12 +6,10 @@ The canonical site remains `https://crenex.io`, with its existing `.html` page U
 The routing repairs cover reviewed React and WordPress legacy routes without
 renaming the current public pages.
 
-The inventory in `seo-redirects.json` records **49 finite source-to-destination
-mappings**: the original 28 product, industry, MRI, legal, blog and extensionless
-aliases; 12 malformed nested paths observed in Search Console; the AI proposal
-alias; the six historical recoveries reviewed on 2026-12-03 below; and two
-documented Demo and Privacy aliases reviewed later the same day. All 47 mappings
-that preceded these two additions retain exactly the same destinations.
+The inventory in `seo-redirects.json` records **50 finite source-to-destination
+mappings**. These cover the original 28 aliases, 12 malformed nested paths from
+Search Console, the AI proposal alias, six historical recoveries, the Demo and
+Privacy aliases and the advertising resource linked from MRI’s partner directory.
 
 The original React routes were checked against
 `bookacorner-dev/crenex-landing/src/App.jsx`. Their mappings remain unchanged,
@@ -99,6 +97,17 @@ the 136-item raw Wayback inventory claimed in August: that export and its
 companion redirect file were not recovered. Queries and slash variants are
 preserved as evidence without counting them as separate content pages.
 
+## Advertising resource linked by MRI on 2026-12-04
+
+MRI’s public Crenex partner profile links its “Crenex for advertising” resource
+to `https://crenex.io/advertising/`. That address returned 404. The current
+Industries page has an “Advertising spaces” section covering inventory, campaign
+windows, pricing and bookings. It is also the established destination of
+`/industries/advertising`. The new finite rule sends `/advertising` with or
+without a trailing slash straight to that canonical page and preserves query
+parameters. The published profile establishes the intended commercial use.
+[Source on MRI Software](https://www.mrisoftware.com/partners/crenex/)
+
 ## Behaviour
 
 - Known legacy routes return a permanent **301** directly to the HTTPS canonical
@@ -134,7 +143,7 @@ indexability, local links, anchors, assets and redirect destinations. It runs on
 pull requests and pushes to `main`.
 
 The finite redirect parser must agree exactly with `seo-redirects.json`, including
-the unchanged 47 previous mappings and the two functional additions. Check both
+the 49 earlier mappings and the advertising resource linked by MRI. Check both
 trailing-slash forms, query preservation, final destinations and the ten unresolved
 historical paths above. The production guard retains its four sampled 404 checks;
 it is not a full historical URL census.

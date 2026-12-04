@@ -153,10 +153,10 @@ def check():
     require(len(baseline['videos']) == 6 and len({v['source'] for v in baseline['videos'].values()}) == 6, 'Expected six distinct approved videos')
     require(not Tags((ROOT / 'ai-agent.html').read_text()).get('video'), 'AI must not reuse the generic home video')
     mapping = json.loads((ROOT / 'docs/seo-redirects.json').read_text())
-    require(mapping == baseline['redirects'] and len(mapping) == 49, 'Reviewed redirect inventory changed')
-    require(redirects((ROOT / '.htaccess').read_text()) == mapping, 'Apache rules do not implement exactly the 49 mappings')
+    require(mapping == baseline['redirects'] and len(mapping) == 50, 'Reviewed redirect inventory changed')
+    require(redirects((ROOT / '.htaccess').read_text()) == mapping, 'Apache rules do not implement exactly the 50 mappings')
     print(f'PASS: 20 preserved URLs, 6 articles + index, {len(baseline["blog_images"])} unchanged blog images, '
-          f'{len(urls)} consent integrations, real demo POST, 6 captioned videos, 49 finite redirects and 404.')
+          f'{len(urls)} consent integrations, real demo POST, 6 captioned videos, 50 finite redirects and 404.')
 
 
 if __name__ == '__main__':

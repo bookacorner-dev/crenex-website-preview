@@ -13,6 +13,9 @@ RewriteRule ^solutions/ai-agent/?$ https://crenex.io/ai-agent.html [R=301,L]
 RewriteRule ^industries/(retail|residential|offices|advertising)/?$ https://crenex.io/industries.html [R=301,L]
 RewriteRule ^partnerships/mri/?$ https://crenex.io/mri-integration.html [R=301,L]
 
+# Recurso de espacios publicitarios enlazado por el directorio de MRI.
+RewriteRule ^advertising/?$ https://crenex.io/industries.html [R=301,L]
+
 # Recuperación revisada del inventario WordPress de agosto (2026-12-03).
 # Sólo sucesores documentados; el resto de rutas retiradas conserva su 404 real.
 RewriteRule ^malls/?$ https://crenex.io/specialty-leasing.html [R=301,L]
