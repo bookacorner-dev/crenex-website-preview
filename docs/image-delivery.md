@@ -60,9 +60,10 @@ eligible height of 922 px, the card is 502 px high. Including the largest existi
 within 960 pixels, including that scale. Higher DPR always retains the source
 resolution.
 
-The photographs on the five vertical pages keep their existing JPEG sources;
-their taller, content-dependent heroes cannot safely use this Home-only bound.
-All ten hero `<img>` elements receive their original 1414 × 800 dimensions.
+The five vertical pages use the full 1414 × 800 AVIF for their taller,
+content-dependent heroes. Specialty Leasing and Marinas use the same URL for
+the repeated photograph in the body. Each picture keeps its existing JPEG
+fallback. The 960-pixel WebP bound applies only to the Home carousel.
 
 ### Transfer scope
 

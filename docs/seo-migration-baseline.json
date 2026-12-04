@@ -98,6 +98,14 @@
         "/privacy-policies": "/privacy-policy.html"
       },
       "reason": "Two reviewed functional aliases have explicit successors in the August audit and verified current Demo/Privacy destinations. Preserve all 47 earlier mappings unchanged; retain true 404 for the ten unresolved historical content/function paths. Archived capture references were found but original bodies were not recovered, so confidence is documentary and functional rather than identical content. No editorial, form, platform or runtime changes. Evidence and limits are summarized in docs/seo-routing.md."
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "runtime_assets",
+      "files": [
+        "assets/js/analytics.js"
+      ],
+      "reason": "Count only links to the public demo, including its form anchor. Exclude in-page accessibility and confirmation links on the demo and form anchors on other pages. A regression test covers origin, path, fragment and vertical click reporting."
     }
   ],
   "canonical_urls": [
@@ -179,7 +187,7 @@
     "assets/blog/trends-in-the-short-term-leasing-market-key-insights-for-2026-inline-05.webp": "f45ce5767d352f27cf32904d6209a6951bba79211424071f177d0a067e164b81"
   },
   "runtime_assets": {
-    "assets/js/analytics.js": "99150cec6e598c08799ac688991a20a947456711b91cafa9afa1bfceeea5d780",
+    "assets/js/analytics.js": "74f1e2da6568dd5cf529ac9b57fb91c762a47d8f7e318d7e2ee5c032da213037",
     "assets/css/measurement.css": "cb3ab9adc6c6d48c531753f697880496bd328caedc21c31487f61521a0815a63",
     "assets/js/demo-form.js": "8b8ca84f325d32dccb1aa7d5916411ceed7c9ea6662a0047620f216b36a05305"
   },

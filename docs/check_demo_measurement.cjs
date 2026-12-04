@@ -131,6 +131,33 @@ const grantedChoice = {value:'granted',at:time-1000};
 function commands(a) { return JSON.parse(JSON.stringify((a.win.dataLayer || []).map(args=>Array.from(args)))); }
 function config(a) { return commands(a).find(args=>args[0]==='config')?.[2]; }
 function eventNames(a) { return commands(a).filter(args=>args[0]==='event').map(args=>args[1]); }
+test('only links to the demo or its form count as demo calls to action', () => {
+  function clickLink(context, href, placement) {
+    const link = {
+      href: new URL(href, context.location).href,
+      closest: selector => selector === placement ? {} : null
+    };
+    context.document.emit('click', {
+      target: { closest: selector => selector === 'a[href]' ? link : null }
+    });
+  }
+  const onDemo = analytics({choice: grantedChoice});
+  for (const href of ['#main', '#demo-confirmation', '/workflow.html#demo-form', 'https://example.com/demo.html']) {
+    clickLink(onDemo, href);
+  }
+  assert.deepEqual(eventNames(onDemo), ['page_view']);
+  clickLink(onDemo, '#demo-form');
+  clickLink(onDemo, '/demo.html', 'header');
+  assert.deepEqual(eventNames(onDemo), ['page_view', 'demo_cta_click', 'demo_cta_click']);
+
+  const onVertical = analytics({choice: grantedChoice, pagePath: '/gpu-infrastructure.html'});
+  clickLink(onVertical, '#main');
+  clickLink(onVertical, '/demo.html?operation=gpu-infrastructure', 'footer');
+  assert.deepEqual(eventNames(onVertical), ['page_view', 'demo_cta_click']);
+  const [, , params] = commands(onVertical).find(args => args[1] === 'demo_cta_click');
+  assert.equal(params.page_path, '/gpu-infrastructure.html');
+  assert.equal(params.placement, 'footer');
+});
 function noCampaignOverrides(a) {
   assert.deepEqual(Object.keys(config(a)).filter(key=>key.startsWith('campaign_')),[]);
 }
