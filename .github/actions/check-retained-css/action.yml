@@ -1,0 +1,11 @@
+name: Check retained-page stylesheet
+description: Verify the generated CSS and its versioned links before publishing.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/retained-css"
+        "$RUNNER_TEMP/retained-css/bin/python" -m pip install --disable-pip-version-check \
+          --only-binary=:all: --require-hashes -r docs/requirements-retained-css.txt
+        "$RUNNER_TEMP/retained-css/bin/python" docs/build_retained_css.py

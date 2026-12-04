@@ -55,6 +55,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Verify retained-page styles and cache versions
+        uses: ./.github/actions/check-retained-css
       # El deploy no puede adelantarse al workflow de SEO independiente.
       - name: Validate release before publishing
         run: |

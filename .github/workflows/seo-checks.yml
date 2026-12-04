@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Verify retained-page styles and cache versions
+        uses: ./.github/actions/check-retained-css
       - name: Restore original video files and verify their hashes
         run: python3 docs/assemble_media.py
       - name: Check canonical URLs, sitemap, links and robots
