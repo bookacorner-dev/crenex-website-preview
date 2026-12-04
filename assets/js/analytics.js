@@ -221,7 +221,8 @@
     const link = event.target.closest('a[href]');
     if (!link) return;
     const target = new URL(link.href, location.href);
-    if (target.origin !== location.origin || !(target.pathname === '/demo.html' || (page === '/demo.html' && target.hash === '#demo-form'))) return;
+    if (target.origin !== location.origin || target.pathname !== '/demo.html') return;
+    if (page === '/demo.html' && target.hash && target.hash !== '#demo-form') return;
     track('demo_cta_click', link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'content');
   });
 
