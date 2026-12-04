@@ -86,7 +86,7 @@ Las variables deben identificar el bundle y commit revisados, y un directorio de
 
 ## Reglas de conservación
 
-- `.htaccess` sin rewrite SPA: se conservan las 49 redirecciones finitas revisadas, las páginas canónicas y los 404 reales. Las dos recuperaciones funcionales de Demo y Privacidad preservan las 47 correspondencias anteriores; ver `docs/seo-routing.md`.
+- `.htaccess` sin rewrite SPA: se conservan las 50 redirecciones finitas revisadas, las páginas canónicas y los 404 reales. El recurso histórico de publicidad enlazado por MRI apunta a la página pública de Industrias; ver `docs/seo-routing.md`.
 - Producción mantiene `index,follow`; los errores permanecen `noindex`, sin canonical hacia Home.
 - No se publica material interno. El workflow lo excluye y el manifiesto rechaza las raíces internas conocidas si aparecen en el bundle.
 - Los seis vídeos se ensamblan y validan antes de publicar; se conservan fuentes, subtítulos y controles.
