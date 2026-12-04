@@ -63,6 +63,7 @@ RewriteRule ^ https://crenex.io%{REQUEST_URI} [L,R=301]
 # Vídeos y subtítulos servidos desde el mismo dominio.
 AddType video/mp4 .mp4
 AddType text/vtt .vtt
+AddType image/avif .avif
 
 # --- Cache de assets estáticos ---
 <IfModule mod_expires.c>
@@ -74,6 +75,7 @@ AddType text/vtt .vtt
   ExpiresByType image/jpeg "access plus 1 year"
   ExpiresByType image/png "access plus 1 year"
   ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType video/mp4 "access plus 1 month"

@@ -27,12 +27,12 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def verify_pixels(target, data, lossless):
+def verify_pixels(target, data, mode):
     with Image.open(io.BytesIO(data)) as decoded:
         decoded = decoded.convert(target.mode)
         if decoded.size != target.size:
             raise AssertionError('Variant dimensions changed')
-        if lossless:
+        if mode == 'lossless':
             if decoded.tobytes() != target.tobytes():
                 raise AssertionError('Lossless logo pixels changed')
             return {'pixel_equivalence': 'exact-original-RGBA'}
@@ -42,54 +42,74 @@ def verify_pixels(target, data, lossless):
         psnr = 20 * math.log10(255) - 10 * math.log10(mse)
         # A guard against accidental low-quality output, not proof of visual
         # equivalence. The reviewed photos retain the whole original frame.
-        if psnr < 39.8:
+        mae = sum(stat.mean) / len(stat.mean)
+        comparison = 'Lanczos-resampled original, no crop'
+        if mode == 'native-photograph':
+            comparison = 'Original decoded RGB, full frame at native dimensions'
+            if psnr < 40 or mae > 1.8:
+                raise AssertionError(f'Native AVIF exceeds reviewed error: PSNR {psnr}, MAE {mae}')
+        elif psnr < 39.8:
             raise AssertionError(f'Adaptive image PSNR below reviewed floor: {psnr}')
-        return {'comparison': 'Lanczos-resampled original, no crop',
+        return {'comparison': comparison,
                 'psnr_db': psnr,
-                'mean_absolute_error_0_255': sum(stat.mean) / len(stat.mean),
+                'mean_absolute_error_0_255': mae,
                 'max_absolute_error_0_255': max(v[1] for v in stat.extrema)}
 
 
 def build(check=False):
     rows = []
-    specs = [(f'assets/{name}.png', f'{name}-lossless.webp', True) for name in LOGOS]
-    specs += [(f'assets/scene-{name}.jpg', f'scene-{name}-960.webp', False) for name in SCENES]
-    if not check:
+    specs = [(f'assets/{name}.png', f'{name}-lossless.webp', 'lossless') for name in LOGOS]
+    specs += [(f'assets/scene-{name}.jpg', f'scene-{name}-960.webp', 'adaptive-photograph') for name in SCENES]
+    specs += [(f'assets/scene-{name}.jpg', None, 'native-photograph') for name in SCENES]
+    manifest_path = ROOT / 'docs/image-delivery-manifest.json'
+    if check:
+        manifest = json.loads(manifest_path.read_text())
+        native_names = {r['source']: Path(r['variant']).name for r in manifest['images']
+                        if r['mode'] == 'native-photograph'}
+    else:
         DEST.mkdir(exist_ok=True)
-    for source_name, dest_name, lossless in specs:
+    for source_name, dest_name, mode in specs:
         source = ROOT / source_name
-        dest = DEST / dest_name
         original_bytes = source.read_bytes()
         with Image.open(source) as original:
             original.load()
-            target = original if lossless else original.resize((960, 543), Image.Resampling.LANCZOS)
+            target = (original.resize((960, 543), Image.Resampling.LANCZOS)
+                      if mode == 'adaptive-photograph' else original)
             if check:
+                dest = DEST / (dest_name or native_names[source_name])
                 data = dest.read_bytes()
             else:
                 buffer = io.BytesIO()
-                target.save(buffer, format='WEBP', method=6,
-                            **({'lossless': True, 'exact': True} if lossless else {'quality': 95}))
+                if mode == 'native-photograph':
+                    target.save(buffer, format='AVIF', codec='aom', quality=75, speed=6,
+                                subsampling='4:2:0', max_threads=1)
+                else:
+                    target.save(buffer, format='WEBP', method=6,
+                                **({'lossless': True, 'exact': True} if mode == 'lossless' else {'quality': 95}))
                 data = buffer.getvalue()
-                dest.write_bytes(data)
+                dest = DEST / (dest_name or f'{source.stem}-{digest(data)[:16]}.avif')
             if len(data) >= len(original_bytes):
-                raise AssertionError(f'Variant is not smaller: {dest_name}')
+                raise AssertionError(f'Variant is not smaller: {dest.name}')
+            if mode == 'native-photograph' and dest.name != f'{source.stem}-{digest(data)[:16]}.avif':
+                raise AssertionError(f'AVIF filename does not match its content: {dest.name}')
             row = {'source': source_name, 'variant': dest.relative_to(ROOT).as_posix(),
                    'source_sha256': digest(original_bytes), 'variant_sha256': digest(data),
                    'source_bytes': len(original_bytes), 'variant_bytes': len(data),
                    'source_dimensions': list(original.size), 'variant_dimensions': list(target.size),
-                   'mode': 'lossless' if lossless else 'adaptive-photograph'}
-            row.update(verify_pixels(target, data, lossless))
+                   'mode': mode}
+            row.update(verify_pixels(target, data, mode))
+            if not check:
+                dest.write_bytes(data)
             rows.append(row)
-    manifest_path = ROOT / 'docs/image-delivery-manifest.json'
     if check:
-        manifest = json.loads(manifest_path.read_text())
         if rows != manifest['images']:
             raise AssertionError('Committed image delivery manifest differs')
     else:
         manifest = {'source_commit': 'fa8cae0118ee9009380da15e1151cf8e83f6c419',
-                    'webp_encoder': features.version('webp'), 'images': rows}
+                    'webp_encoder': features.version('webp'),
+                    'libavif': features.version('avif'), 'images': rows}
         manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
-    for mode in ('lossless', 'adaptive-photograph'):
+    for mode in ('lossless', 'adaptive-photograph', 'native-photograph'):
         group = [r for r in rows if r['mode'] == mode]
         before = sum(r['source_bytes'] for r in group)
         after = sum(r['variant_bytes'] for r in group)
