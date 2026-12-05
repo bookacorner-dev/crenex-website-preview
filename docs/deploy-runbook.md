@@ -106,6 +106,10 @@ La referencia previa al lanzamiento v23 es `741c7692c9ea6b2aa12e455b357b93c5ea5e
 - [GitHub: alcance de GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)
 - `docs/media-source.md`, `docs/seo-routing.md` y `docs/analytics.md`.
 
-## Pendiente ajeno a esta guardia
+## Recepción de demos en la web pública
 
-El endpoint comercial de FormSubmit permanece sin cambios. Una eventual migración a un endpoint hasheado necesita su propio alcance y validación funcional.
+El formulario de `demo.html` envía las solicitudes a `/api/demo-request.php`. El alojamiento guarda cada solicitud antes de mostrar la confirmación y envía el aviso a `gaston@crenex.io`. La guardia de despliegue comprueba que PHP se ejecuta y que la ruta responde 405 a GET. Para validar la entrega del correo hace falta una solicitud de prueba identificada y su recepción en el buzón.
+
+Los registros están en `../crenex-private-demo/requests/`, fuera de `public_html`. En el Administrador de archivos de Hostinger, abre el directorio del dominio, al mismo nivel que `public_html`, y localiza el archivo por la referencia del aviso. Solo el propietario del alojamiento y quienes ya tengan acceso autorizado pueden consultarlos. La copia privada también está sujeta al plazo de conservación de las solicitudes de demo. Al atender una solicitud de supresión o una revisión de conservación, localiza la referencia y gestiona la copia privada y el correo según la política aplicable.
+
+Desde el directorio público del sitio, `php api/demo-request.php list` muestra las referencias y el estado del aviso sin imprimir los campos de contacto. `php api/demo-request.php pending` limita la lista a los avisos pendientes de revisión. El estado `accepted_by_mail_transport` acredita que el servicio de correo local aceptó el aviso. Para verificar entrega, busca el asunto y la referencia en el buzón de ventas. Si un aviso figura como `sending`, contrasta el registro de correo antes de intervenir. Para un aviso pendiente o fallido se puede ejecutar `php api/demo-request.php retry REFERENCIA`. Los reintentos conservan la solicitud original.
