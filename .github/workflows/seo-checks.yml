@@ -28,6 +28,8 @@ jobs:
           for file in assets/js/*.js static/*.js; do node --check "$file"; done
       - name: Check demo attribution, consent and verified returns
         run: node --test docs/check_demo_measurement.cjs
+      - name: Verify demo storage and notification handling with a local mail sink
+        run: python3 -m unittest discover -s docs -p 'test_demo_receiver.py'
       - name: Check idle carousel scheduling
         run: node --test docs/check_strips_runtime.cjs
       - name: Check production verification guard

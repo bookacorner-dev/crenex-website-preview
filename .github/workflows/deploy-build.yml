@@ -65,6 +65,7 @@ jobs:
           python3 docs/check_release.py
           python3 -m unittest discover -s docs -p 'test_release_markup.py'
           python3 -m unittest discover -s docs -p 'test_deploy_guard.py'
+          python3 -m unittest discover -s docs -p 'test_demo_receiver.py'
           for file in assets/js/*.js static/*.js; do node --check "$file"; done
           node --test docs/check_demo_measurement.cjs
           node --test docs/check_strips_runtime.cjs
