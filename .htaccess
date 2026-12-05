@@ -59,8 +59,8 @@ RewriteRule ^ https://crenex.io%{REQUEST_URI} [L,R=301]
   Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
   # CSP: el sitio usa estilos inline -> 'unsafe-inline' acotado a style-src.
   # Google Analytics se carga solo tras consentimiento; sin inline/eval ni endpoints publicitarios.
-  # form-action conserva el POST nativo de FormSubmit con CAPTCHA.
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; form-action 'self' https://formsubmit.co; frame-ancestors 'none'; base-uri 'self'"
+  # El formulario de demo se envía al receptor de este dominio.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
 </IfModule>
 
 # Vídeos y subtítulos servidos desde el mismo dominio.

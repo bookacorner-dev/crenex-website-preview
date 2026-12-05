@@ -29,7 +29,7 @@
 <script defer src="/static/data.js?v=20261202-1"></script>
 <script defer src="/static/app.js?v=20261203-1"></script>
 <script defer src="/assets/js/analytics.js?v=20261204-1"></script>
-<script defer src="/assets/js/demo-form.js?v=20260927-1"></script>
+<script defer src="/assets/js/demo-form.js?v=20261205-1"></script>
 </head>
 <body class="solid-head">
 <!--PAGE-->
@@ -72,10 +72,8 @@
     </ul><span class="alias" id="cover"></span>
   </div>
   <div class="demo-main light">
-    <form class="demo-form" id="demo-form" data-demo-form action="https://formsubmit.co/gaston@crenex.io" method="POST">
-      <input type="hidden" name="_subject" value="New Crenex demo request">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_next" value="https://crenex.io/demo.html?submitted=1#demo-confirmation">
+    <form class="demo-form" id="demo-form" data-demo-form action="/api/demo-request.php" method="POST">
+      <input type="hidden" name="request_id" value="">
       <input type="hidden" name="Website landing page" data-attribution="landing_page" disabled>
       <input type="hidden" name="Website source" data-attribution="source" disabled>
       <input type="hidden" name="Website medium" data-attribution="medium" disabled>
@@ -88,9 +86,8 @@
       <label>Finance or ERP system <span>(optional)</span><input name="erp" placeholder="For example, MRI PMX"></label>
       <label>What would you like to see? <span>(optional)</span><textarea id="demo-interest" name="interest" placeholder="A typical enquiry, a change to an agreement, your billing handoff…"></textarea></label>
       <button class="btn btn-primary" type="submit">Request a demo</button>
-      <p class="note form-status" aria-live="polite">Complete a short spam check after submitting. We’ll follow up by email.</p>
+      <p class="note form-status" aria-live="polite"></p>
       <p class="note">We&rsquo;ll follow up by email to agree a time and the scenario. By submitting this form, you agree that Crenex may use your details to respond to your request. Read our <a class="link" href="/privacy-policy.html">Privacy Policy</a>.</p>
-      <noscript><p class="note">After completing the spam check, FormSubmit will return you here. Please allow time for our email reply.</p></noscript>
     </form>
     <div class="demo-ok demo-confirmation" id="demo-confirmation" tabindex="-1" hidden role="status" aria-labelledby="demo-confirmation-title"><span class="alias" id="demo-ok"></span><h2 id="demo-confirmation-title">Your request</h2><p class="lede"></p></div>
   </div>

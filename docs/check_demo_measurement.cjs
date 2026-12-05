@@ -8,7 +8,7 @@ const { webcrypto } = require('node:crypto');
 const root = path.join(__dirname, '..');
 const demoCode = fs.readFileSync(path.join(root, 'assets/js/demo-form.js'), 'utf8');
 const analyticsCode = fs.readFileSync(path.join(root, 'assets/js/analytics.js'), 'utf8');
-const pendingKey = 'crenex.demo.pending.v1';
+const pendingKey = 'crenex.demo.pending.v2';
 const choiceKey = 'crenex.analytics.choice.v1';
 const sourceKey = 'crenex.analytics.source.v2';
 const legacySourceKey = 'crenex.analytics.source.v1';
@@ -17,7 +17,7 @@ const time = 1790538000000;
 class Node {
   constructor() { this.handlers = {}; this.attrs = {}; this.dataset = {}; this.children = []; this.hidden = false; }
   addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); }
-  emit(type, event = {}) { event.preventDefault ||= () => { event.prevented = true; }; for (const fn of this.handlers[type] || []) fn(event); return event; }
+  emit(type, event = {}) { event.preventDefault ||= () => { event.prevented = true; }; event.done = Promise.all((this.handlers[type] || []).map(fn => fn(event))); return event; }
   setAttribute(key, value) { this.attrs[key] = value; }
   removeAttribute(key) { delete this.attrs[key]; }
   appendChild(node) { this.children.push(node); }
@@ -28,12 +28,18 @@ function storage(seed = {}, blocked = false) {
   const map = new Map(Object.entries(seed));
   return { map, getItem(k) { if (blocked) throw Error('blocked'); return map.get(k) || null; }, setItem(k, v) { if (blocked) throw Error('blocked'); map.set(k, v); }, removeItem(k) { if (blocked) throw Error('blocked'); map.delete(k); } };
 }
-function demo({ query = '', seed = {}, blocked = false, online = true, valid = true, state = null, sessionStore, analyticsApi } = {}) {
+function demo({ query = '', seed = {}, blocked = false, online = true, valid = true, state = null, sessionStore, analyticsApi, cookie = '', redirects = 0, cookieEnabled = true, crypto = webcrypto } = {}) {
   const form = new Node(), button = new Node(), status = new Node(), notice = new Node(), title = new Node(), text = new Node(), win = new Node();
   const session = sessionStore || storage(seed, blocked), calls = [];
   const location = new URL('https://crenex.io/demo.html' + query);
   const attribution = ['landing_page','source','medium','campaign'].map(key => Object.assign(new Node(), { dataset: { attribution: key } }));
-  form.elements = { _next: { value: '' } };
+  form.elements = {};
+  for (const [key, value] of Object.entries({request_id:'', name:'Test QA', company:'Test Company', email:'qa@example.org', operation:'data-centres', erp:'', interest:''})) {
+    form.elements[key] = { value };
+  }
+  form.submissions = 0;
+  form.submit = () => { form.submissions++; };
+  win.performance = { getEntriesByType: () => [{ redirectCount: redirects }] };
   form.querySelector = selector => selector === '.form-status' ? status : button;
   form.querySelectorAll = () => attribution;
   form.checkValidity = () => valid;
@@ -42,40 +48,97 @@ function demo({ query = '', seed = {}, blocked = false, online = true, valid = t
   win.location = location;
   win.crenexAnalytics = analyticsApi || { track: name => calls.push(name), attribution: () => ({ source: 'google', landing_page: '/platform.html' }) };
   const history = { state, replaceState(value, _, target) { this.state = value; this.url = target; } };
-  const document = { querySelector: selector => selector === '[data-demo-form]' ? form : notice };
-  vm.runInNewContext(demoCode, { window: win, document, sessionStorage: session, history, navigator: { onLine: online }, crypto: webcrypto, Uint8Array, URL, Date: class extends Date { static now() { return time; } } });
-  return { form, button, status, notice, title, text, session, calls, history, win, attribution };
+  const document = { cookie, querySelector: selector => selector === '[data-demo-form]' ? form : notice };
+  vm.runInNewContext(demoCode, { window: win, document, sessionStorage: session, history, navigator: { onLine: online, cookieEnabled }, crypto, Uint8Array, TextEncoder, URL, Date: class extends Date { static now() { return time; } } });
+  return { form, button, status, notice, title, text, session, calls, history, win, attribution, document };
 }
 test('a copied legacy success URL never reports a lead', () => {
   const d = demo({query:'?submitted=1'});
   assert.equal(d.notice.dataset.state, 'unconfirmed'); assert.deepEqual(d.calls, []); assert.equal(d.history.url, '/demo.html#demo-confirmation');
 });
-test('a matched recent provider return consumes the attempt and reports one lead', () => {
-  const seed = {[pendingKey]:JSON.stringify({id:token,at:time-1000})};
-  const d = demo({query:'?submission='+token,seed});
-  assert.equal(d.notice.dataset.state, 'success'); assert.equal(d.notice.focused, true); assert.deepEqual(d.calls, ['generate_lead']); assert.equal(d.session.getItem(pendingKey), null);
-  const refresh = demo({state:d.history.state}); assert.equal(refresh.notice.dataset.state,'success'); assert.deepEqual(refresh.calls, []);
-  const replay = demo({query:'?submission='+token}); assert.equal(replay.notice.dataset.state,'unconfirmed'); assert.deepEqual(replay.calls, []);
+const pendingSeed = id => ({[pendingKey]: JSON.stringify({ id, at: time-1000 })});
+const savedCookie = id => 'crenex_demo_saved_' + id + '=1';
+
+test('a saved request consumes the recent attempt and reports one lead', () => {
+  const d = demo({query:'?submission='+token,seed:pendingSeed(token),cookie:savedCookie(token)});
+  assert.equal(d.notice.dataset.state,'success'); assert.equal(d.notice.focused,true);
+  assert.deepEqual(d.calls,['generate_lead']); assert.equal(d.session.getItem(pendingKey),null);
+  assert.match(d.document.cookie,/Max-Age=0/);
+  const refresh = demo({state:d.history.state}); assert.equal(refresh.notice.dataset.state,'success'); assert.deepEqual(refresh.calls,[]);
+  const replay = demo({query:'?submission='+token}); assert.equal(replay.notice.dataset.state,'unconfirmed'); assert.deepEqual(replay.calls,[]);
 });
+
+test('a forged return cannot count, even with the ID of a pending submission', () => {
+  const d=demo({query:'?submission='+token,seed:pendingSeed(token)});
+  assert.equal(d.notice.dataset.state,'unconfirmed'); assert.deepEqual(d.calls,[]);
+  assert.ok(d.session.getItem(pendingKey));
+  const other=demo({query:'?submission='+token,seed:pendingSeed(token),cookie:savedCookie('f'.repeat(32))});
+  assert.equal(other.notice.dataset.state,'unconfirmed'); assert.deepEqual(other.calls,[]);
+});
+
+test('a redirect without a server receipt cannot show success or count, even with a pending ID', () => {
+  const d=demo({query:'?submission='+token,seed:pendingSeed(token),redirects:1});
+  assert.equal(d.notice.dataset.state,'unconfirmed'); assert.deepEqual(d.calls,[]);
+});
+
 test('mismatched, expired and future attempts never count as leads', () => {
   for(const attempt of [{id:'bad',at:time-1000},{id:token,at:time-1800001},{id:token,at:time+1000}]) {
-    const d=demo({query:'?submission='+token,seed:{[pendingKey]:JSON.stringify(attempt)}}); assert.deepEqual(d.calls,[]); assert.equal(d.notice.dataset.state,'unconfirmed');
+    const d=demo({query:'?submission='+token,seed:{[pendingKey]:JSON.stringify(attempt)},cookie:savedCookie(token)});
+    assert.deepEqual(d.calls,[]); assert.equal(d.notice.dataset.state,'success');
   }
 });
-test('valid submit keeps native verification, persists no contact data, and prevents double click', () => {
-  const d = demo(); d.form.emit('input'); d.form.emit('input'); const first=d.form.emit('submit');
-  assert.equal(first.prevented,undefined); assert.equal(d.button.disabled,true); assert.equal(d.calls.filter(x=>x==='demo_form_start').length,1); assert.equal(d.calls.includes('generate_lead'),false);
-  const saved=JSON.parse(d.session.getItem(pendingKey)); assert.deepEqual(Object.keys(saved).sort(),['at','id']); assert.match(saved.id,/^[a-f0-9]{32}$/);
-  const next=new URL(d.form.elements._next.value); assert.equal(next.searchParams.get('submission'),saved.id); assert.equal(next.hash,'#demo-confirmation');
-  assert.equal(d.form.emit('submit').prevented,true); assert.equal(d.calls.filter(x=>x==='demo_submit_attempt').length,1);
+
+test('valid submit sends a native POST with an opaque key, preventing concurrent submits', async () => {
+  const d=demo(); d.form.emit('input'); d.form.emit('input');
+  const first=d.form.emit('submit');
+  assert.equal(d.button.disabled,true);
+  const duplicate=d.form.emit('submit');
+  await Promise.all([first.done,duplicate.done]);
+  assert.equal(d.form.submissions,1); assert.deepEqual(d.calls,['demo_form_start','demo_submit_attempt']);
+  const saved=JSON.parse(d.session.getItem(pendingKey));
+  assert.deepEqual(Object.keys(saved).sort(),['at','id']); assert.match(saved.id,/^[a-f0-9]{32}$/);
+  assert.equal(d.form.elements.request_id.value,saved.id);
+  assert.doesNotMatch(JSON.stringify(d.history.state),/Test QA|Test Company|qa@example|data-centres/);
   d.win.emit('pageshow',{persisted:true}); assert.equal(d.button.disabled,false); assert.equal(d.form.attrs['aria-busy'],undefined);
 });
-test('offline and invalid forms do not submit or count leads', () => {
-  const offline=demo({online:false}); assert.equal(offline.form.emit('submit').prevented,true); assert.match(offline.status.textContent,/offline/); assert.equal(offline.session.getItem(pendingKey),null);
-  const invalid=demo({valid:false}); assert.equal(invalid.form.emit('submit').prevented,true); assert.deepEqual(invalid.calls,[]); assert.equal(invalid.form.reported,true);
+
+test('retries after Back or reload reuse the ID, while an edit or a fresh visit starts a new request', async () => {
+  const first=demo(); await first.form.emit('submit').done;
+  const id=first.form.elements.request_id.value;
+  first.win.emit('pageshow',{persisted:true}); await first.form.emit('submit').done;
+  assert.equal(first.form.elements.request_id.value,id);
+  const reloaded=demo({state:first.history.state,sessionStore:first.session});
+  await reloaded.form.emit('submit').done; assert.equal(reloaded.form.elements.request_id.value,id);
+  reloaded.win.emit('pageshow',{persisted:true}); reloaded.form.elements.interest.value='A different enquiry';
+  await reloaded.form.emit('submit').done; assert.notEqual(reloaded.form.elements.request_id.value,id);
+  const fresh=demo(); await fresh.form.emit('submit').done; assert.notEqual(fresh.form.elements.request_id.value,id);
 });
-test('blocked session storage does not prevent enquiries or pretend to verify success', () => {
-  const d=demo({blocked:true}); assert.equal(d.form.emit('submit').prevented,undefined); assert.equal(new URL(d.form.elements._next.value).searchParams.get('submitted'),'1');
+
+test('replaying the POST and its stored receipt counts once', async () => {
+  const first=demo(); await first.form.emit('submit').done; const id=first.form.elements.request_id.value;
+  const args={query:'?submission='+id,sessionStore:first.session,cookie:savedCookie(id)};
+  assert.deepEqual(demo(args).calls,['generate_lead']);
+  first.win.emit('pageshow',{persisted:true}); await first.form.emit('submit').done;
+  const replay=demo(args); assert.equal(replay.notice.dataset.state,'success'); assert.deepEqual(replay.calls,[]);
+});
+
+test('details changed during ID preparation are not sent under an obsolete key', async () => {
+  const d=demo(); const event=d.form.emit('submit');
+  d.form.elements.interest.value='Edited while preparing'; await event.done;
+  assert.equal(d.form.submissions,0); assert.equal(d.button.disabled,false); assert.equal(d.session.getItem(pendingKey),null);
+  await d.form.emit('submit').done; assert.equal(d.form.submissions,1);
+});
+
+test('offline and invalid forms do not submit or count leads', () => {
+  const offline=demo({online:false}); offline.form.emit('submit'); assert.equal(offline.form.submissions,0); assert.match(offline.status.textContent,/offline/); assert.equal(offline.session.getItem(pendingKey),null);
+  const invalid=demo({valid:false}); invalid.form.emit('submit'); assert.equal(invalid.form.submissions,0); assert.deepEqual(invalid.calls,[]); assert.equal(invalid.form.reported,true);
+});
+
+test('blocked cookies, blocked storage or unavailable cryptography still permits an ordinary POST', async () => {
+  for(const opts of [{cookieEnabled:false},{blocked:true},{crypto:{}}]) {
+    const d=demo(opts); await d.form.emit('submit').done;
+    assert.equal(d.form.submissions,1); assert.equal(d.form.elements.request_id.value,''); assert.equal(d.calls.includes('generate_lead'),false);
+  }
   const back=demo({query:'?submitted=1',blocked:true}); assert.equal(back.notice.dataset.state,'unconfirmed'); assert.deepEqual(back.calls,[]);
 });
 function analytics({choice,query='',hostname='crenex.io',referrer='',blocked=false,pagePath='/demo.html',sessionStore,sessionSeed={},now=time}={}) {
@@ -162,7 +225,7 @@ function noCampaignOverrides(a) {
   assert.deepEqual(Object.keys(config(a)).filter(key=>key.startsWith('campaign_')),[]);
 }
 
-test('Google, Bing and other referrers use native attribution without invented campaign fields',()=>{
+test('Google, Bing and other referrers use native attribution without invented campaign fields',async()=>{
   for(const origin of ['https://www.google.com','https://www.bing.com','https://partner.example']) {
     const a=analytics({choice:grantedChoice,referrer:origin+'/search?q=private-search&email=private@example.com'});
     noCampaignOverrides(a);
@@ -170,7 +233,7 @@ test('Google, Bing and other referrers use native attribution without invented c
     assert.equal(a.win.crenexAnalytics.attribution().source,new URL(origin).hostname);
     assert.equal(a.win.crenexAnalytics.attribution().medium,'');
     assert.equal(JSON.stringify(commands(a)).includes('private'),false);
-    const d=demo({analyticsApi:a.win.crenexAnalytics}); d.form.emit('submit');
+    const d=demo({analyticsApi:a.win.crenexAnalytics}); await d.form.emit('submit').done;
     assert.equal(d.attribution.find(input=>input.dataset.attribution==='medium').disabled,true);
   }
 });
@@ -251,16 +314,16 @@ test('consent after an unconsented navigation does not reconstruct or invent the
   assert.equal(JSON.stringify(commands(next)).includes('private_campaign'),false);
 });
 
-test('the real analytics and form scripts retain an explicit campaign through a verified provider return',()=>{
+test('the real analytics and form scripts retain an explicit campaign through a verified server receipt',async()=>{
   const shared=storage();
   analytics({choice:grantedChoice,pagePath:'/platform.html',query:'?utm_source=partner&utm_medium=email&utm_campaign=launch',sessionStore:shared});
   const formAnalytics=analytics({choice:grantedChoice,referrer:'https://crenex.io/platform.html',sessionStore:shared});
   const form=demo({sessionStore:shared,analyticsApi:formAnalytics.win.crenexAnalytics});
-  form.form.emit('submit');
+  await form.form.emit('submit').done;
   const id=JSON.parse(shared.getItem(pendingKey)).id;
   const query='?submission='+id;
-  const returned=analytics({choice:grantedChoice,query,referrer:'https://formsubmit.co/verify?token=private',sessionStore:shared});
-  const receipt=demo({query,sessionStore:shared,analyticsApi:returned.win.crenexAnalytics});
+  const returned=analytics({choice:grantedChoice,query,referrer:'https://crenex.io/api/demo-request.php',sessionStore:shared});
+  const receipt=demo({query,sessionStore:shared,analyticsApi:returned.win.crenexAnalytics,cookie:savedCookie(id)});
   assert.equal(receipt.notice.dataset.state,'success');
   assert.deepEqual(eventNames(returned),['page_view','generate_lead']);
   assert.equal(config(returned).campaign_source,'partner'); assert.equal(config(returned).page_referrer,'');
@@ -274,8 +337,8 @@ test('the real analytics and form scripts retain an explicit campaign through a 
 test('an unconsented confirmed return stays functional and is never replayed after later consent',()=>{
   const shared=storage({[pendingKey]:JSON.stringify({id:token,at:time-1000})});
   const query='?submission='+token;
-  const a=analytics({query,referrer:'https://formsubmit.co/verify',sessionStore:shared});
-  const receipt=demo({query,sessionStore:shared,analyticsApi:a.win.crenexAnalytics});
+  const a=analytics({query,referrer:'https://crenex.io/api/demo-request.php',sessionStore:shared});
+  const receipt=demo({query,sessionStore:shared,analyticsApi:a.win.crenexAnalytics,cookie:savedCookie(token)});
   assert.equal(receipt.notice.dataset.state,'success'); assert.equal(shared.getItem(pendingKey),null);
   assert.equal(a.head.children.length,0); assert.deepEqual(eventNames(a),[]);
   a.panel.querySelectorAll()[1].emit('click');
@@ -302,7 +365,7 @@ test('blocked storage does not prevent consented measurement of the current expl
 });
 
 const attributionIdleLimit=30*60*1000;
-test('an idle open page expires local attribution without extending or withdrawing consent',()=>{
+test('an idle open page expires local attribution without extending or withdrawing consent',async()=>{
   const a=analytics({choice:grantedChoice,query:'?utm_source=partner&utm_medium=email&utm_campaign=launch'});
   const consent=a.local.getItem(choiceKey);
   a.clock.advance(attributionIdleLimit-1);
@@ -317,7 +380,7 @@ test('an idle open page expires local attribution without extending or withdrawi
   // The actual form omits stale fields and remains usable after the page idles.
   a.clock.advance(1);
   const form=demo({analyticsApi:a.win.crenexAnalytics});
-  assert.equal(form.form.emit('submit').prevented,undefined);
+  await form.form.emit('submit').done; assert.equal(form.form.submissions,1);
   assert.equal(form.attribution.every(input=>input.disabled===true),true);
   assert.deepEqual(eventNames(a),['page_view','demo_submit_attempt']);
   assert.equal(a.session.getItem(sourceKey),null);

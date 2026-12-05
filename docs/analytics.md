@@ -29,11 +29,11 @@ The v1 context is discarded because it did not distinguish explicit campaign fie
 - `page_view`: one explicit page view per page load after consent.
 - `demo_cta_click`: a link to the demo; placement is header, footer or content.
 - `demo_form_start`: first form input.
-- `demo_submit_attempt`: valid native submission attempt, before FormSubmit verification.
+- `demo_submit_attempt`: a valid submission attempt from the public demo form, before the server saves the request.
 - `demo_form_offline`: submission blocked because the browser reports no connection.
-- `generate_lead`: return from the form provider matched to the recent random submission reference in the same tab; counted once.
+- `generate_lead`: the visitor returns from the Crenex demo endpoint after storage, with a reference matching the recent submission in the same tab. A refresh does not count again.
 
-`generate_lead` measures the browser return flow, not server-side proof of acceptance or delivery to the mailbox. Visitors who reject analytics and returns without a matching recent session reference do not contribute to this event. Browser extensions may also block measurement.
+`generate_lead` measures the consented browser confirmation. The server stores requests independently of analytics consent and email delivery. Consult the private request record for receipt, and the sales mailbox for delivery. Visitors who reject analytics or return without a matching recent tab reference do not contribute to this event. Browser extensions may also block measurement.
 
 Configuration verified in GA4 on 3 December 2026: `generate_lead` is a key event with counting set to once per event. The event-scoped custom dimension **Ubicación del CTA** is registered for the existing `placement` parameter. Allow 24–48 hours for the dimension's reporting data to appear; registration alone does not demonstrate traffic or conversion results.
 

@@ -126,14 +126,22 @@ def check():
     demo = Tags((ROOT / 'demo.html').read_text())
     forms = demo.get('form'); require(len(forms) == 1, 'Demo must have one commercial form')
     form = forms[0]
-    require(form.get('action') == baseline['demo_action'] and form.get('method', '').upper() == 'POST', 'Demo must POST to the real FormSubmit endpoint')
+    require(form.get('action') == baseline['demo_action'] and form.get('method', '').upper() == 'POST'
+            and local(baseline['demo_action']).is_file(), 'Demo must POST to the deployed Crenex handler')
     require(form.get('id') == 'demo-form' and 'data-demo-form' in form and 'onsubmit' not in form, 'Production form hook changed')
-    fields = {a.get('name'): a for tag, a in demo.tags if tag in ('input', 'select', 'textarea')}
+    fields = {a.get('name'): a for tag in ('input', 'select', 'textarea') for a in demo.get(tag, within='form')}
     require(all('required' in fields.get(n, {}) for n in ('name', 'company', 'email', 'operation')), 'Required enquiry fields missing')
     require(fields['email'].get('type') == 'email' and fields['operation'].get('id') == 'demo-operation' and fields['interest'].get('id') == 'demo-interest', 'Demo field types/IDs changed')
-    require(all(fields.get(n, {}).get('type') == 'hidden' and fields[n].get('value') for n in ('_subject', '_template', '_next')), 'Provider fields missing')
-    require(fields['_next']['value'] == ORIGIN + '/demo.html?submitted=1#demo-confirmation' and 'hidden' in fields.get('_honey', {}), 'Provider return/honeypot changed')
-    require(fields.get('_captcha', {}).get('value') != 'false', 'Do not disable provider verification')
+    receipt = fields.get('request_id', {})
+    require(receipt.get('type') == 'hidden' and not receipt.get('value') and 'disabled' not in receipt,
+            'Each JavaScript submission must be able to set its own request ID')
+    require('hidden' in fields.get('_honey', {}) and not fields['_honey'].get('value'), 'Empty honeypot missing')
+    require(not {'_subject', '_template', '_next', '_captcha'} & fields.keys(), 'Obsolete form provider fields remain')
+    apache = (ROOT / '.htaccess').read_text()
+    policies = re.findall(r'(?im)^\s*Header\s+always\s+set\s+Content-Security-Policy\s+"([^"\n]+)"\s*$', apache)
+    require(len(policies) == 1 and [directive.split() for directive in policies[0].split(';')
+            if directive.strip().startswith('form-action ')] == [['form-action', "'self'"]],
+            'Demo submissions must stay on the website origin')
     confirmation = next(a for _, a in demo.tags if a.get('id') == 'demo-confirmation')
     require('hidden' in confirmation and confirmation.get('role') == 'status', 'Confirmation must start hidden')
     require(any('form-status' in a.get('class', '').split() and a.get('aria-live') == 'polite' for _, a in demo.tags), 'Accessible form status missing')
@@ -154,7 +162,7 @@ def check():
     require(not Tags((ROOT / 'ai-agent.html').read_text()).get('video'), 'AI must not reuse the generic home video')
     mapping = json.loads((ROOT / 'docs/seo-redirects.json').read_text())
     require(mapping == baseline['redirects'] and len(mapping) == 50, 'Reviewed redirect inventory changed')
-    require(redirects((ROOT / '.htaccess').read_text()) == mapping, 'Apache rules do not implement exactly the 50 mappings')
+    require(redirects(apache) == mapping, 'Apache rules do not implement exactly the 50 mappings')
     print(f'PASS: 20 preserved URLs, 6 articles + index, {len(baseline["blog_images"])} unchanged blog images, '
           f'{len(urls)} consent integrations, real demo POST, 6 captioned videos, 50 finite redirects and 404.')
 

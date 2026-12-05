@@ -114,6 +114,15 @@
         "/advertising": "/industries.html"
       },
       "reason": "The public MRI partner profile links its Crenex for advertising resource to /advertising/. The Industries page documents advertising inventory, campaign dates, pricing and bookings. The existing /industries/advertising alias already points there."
+    },
+    {
+      "date": "2026-12-05",
+      "scope": "demo_action and runtime_assets",
+      "files": [
+        "demo.html",
+        "assets/js/demo-form.js"
+      ],
+      "reason": "Send the existing public demo form to the Crenex handler and correlate its confirmation with the submitted request. Keep the public demo URL, existing commercial fields and consent-dependent measurement."
     }
   ],
   "canonical_urls": [
@@ -197,9 +206,9 @@
   "runtime_assets": {
     "assets/js/analytics.js": "74f1e2da6568dd5cf529ac9b57fb91c762a47d8f7e318d7e2ee5c032da213037",
     "assets/css/measurement.css": "cb3ab9adc6c6d48c531753f697880496bd328caedc21c31487f61521a0815a63",
-    "assets/js/demo-form.js": "8b8ca84f325d32dccb1aa7d5916411ceed7c9ea6662a0047620f216b36a05305"
+    "assets/js/demo-form.js": "a66486208eacc17ad6bba974315b1dc1509f9926d511564490f4ede1a868dccc"
   },
-  "demo_action": "https://formsubmit.co/gaston@crenex.io",
+  "demo_action": "/api/demo-request.php",
   "videos": {
     "index.html": {
       "source": "/media/home-v9.mp4",
