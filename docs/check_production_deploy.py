@@ -19,6 +19,8 @@ from urllib.parse import quote, urljoin, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 ORIGIN = "https://crenex.io"
+DEMO_ENDPOINT = "api/demo-request.php"
+DEMO_GET_BODY = b"Method not allowed.\n"
 REQUIRED_HASH_TYPES = {".html", ".css", ".js", ".xml", ".txt", ".json", ".vtt", ".webmanifest"}
 SMALL_FILE_LIMIT = 256 * 1024
 PRIVATE_PATHS = (
@@ -60,6 +62,15 @@ class References(HTMLParser):
             self.urls.extend(item.strip().split()[0] for item in attrs["srcset"].split(",") if item.strip())
 
 
+def validate_php_endpoints(bundle):
+    endpoint = bundle / DEMO_ENDPOINT
+    if not endpoint.is_file() or endpoint.is_symlink():
+        raise ValueError("Missing or nonregular demo handler: " + DEMO_ENDPOINT)
+    for path in bundle.rglob("*"):
+        if path.suffix.lower() == ".php" and path != endpoint:
+            raise ValueError("Undeclared PHP path in bundle: " + path.relative_to(bundle).as_posix())
+
+
 def build_manifest(bundle, base_url):
     """Hash text/runtime files and other files <=256 KiB; range-check six films."""
     bundle = Path(bundle).resolve()
@@ -68,6 +79,7 @@ def build_manifest(bundle, base_url):
     leaked = sorted(p.name for p in bundle.iterdir() if p.name in EXCLUDED_ROOTS)
     if leaked:
         raise ValueError("Private paths in bundle: " + ", ".join(leaked))
+    validate_php_endpoints(bundle)
     references = {}
     for html in bundle.rglob("*.html"):
         for ref in References(html.read_text()).urls:
@@ -84,7 +96,9 @@ def build_manifest(bundle, base_url):
         if any(part.startswith(".") for part in path.relative_to(bundle).parts):
             continue  # .htaccess is checked by the existing routing gates, not served.
         size = path.stat().st_size
-        if path.suffix.lower() == ".mp4":
+        if relative == DEMO_ENDPOINT:
+            resources.append({"kind": "demo_endpoint", "path": relative, "url": base_url + "/" + relative})
+        elif path.suffix.lower() == ".mp4":
             with path.open("rb") as stream:
                 prefix = stream.read(32)
             resources.append({
@@ -150,10 +164,18 @@ def check_resource(resource, deadline, request_timeout=10):
             result["status"] = response.status
             result["headers"] = {
                 key: value for key, value in response.headers.items()
-                if key.lower() in ("content-type", "content-range", "last-modified", "etag", "cache-control", "location")
+                if key.lower() in ("content-type", "content-range", "last-modified", "etag", "cache-control", "location", "allow")
             }
             if resource["kind"] == "private":
                 result["ok"] = response.status in (403, 404)
+                return result
+            if resource["kind"] == "demo_endpoint":
+                content_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+                directives = [part.strip().lower() for part in response.headers.get("Cache-Control", "").split(",")]
+                if (response.status == 405 and response.headers.get("Allow", "").strip() == "POST"
+                        and content_type == "text/plain" and "no-store" in directives):
+                    body = read_bounded(response, len(DEMO_GET_BODY) + 1, deadline)
+                    result["ok"] = body == DEMO_GET_BODY
                 return result
             limit = 32 if resource["kind"] == "video" else resource.get("size", 65536) + 1
             body = read_bounded(response, limit, deadline)
@@ -314,6 +336,8 @@ def main(argv=None):
         if args.source_only:
             report["phase"] = "prepublish"
             current = github_ref(args.repository, "main", time.monotonic() + 10)
+            if bundle and current == args.source_sha:
+                validate_php_endpoints(bundle)
             report["verification"] = {
                 "state": "ready_to_publish" if current == args.source_sha else "superseded",
                 "current_main": current,

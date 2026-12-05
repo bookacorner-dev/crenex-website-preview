@@ -137,6 +137,27 @@ class HTTPResultTests(unittest.TestCase):
         self.assertFalse(report["ok"])
         self.assertEqual(report["sha256"], guard.digest(b"old"))
 
+    def test_demo_get_requires_the_method_error_and_headers(self):
+        item = {"kind": "demo_endpoint", "path": guard.DEMO_ENDPOINT,
+                "url": guard.ORIGIN + "/" + guard.DEMO_ENDPOINT}
+        headers = {"Content-Type": "text/plain; charset=UTF-8", "Allow": "POST",
+                   "Cache-Control": "private, no-store"}
+        body = b"Method not allowed.\n"
+        cases = [
+            (405, headers, body, True),
+            (200, headers, b"<?php", False),
+            (405, headers, body + b"x", False),
+            (405, headers, b"Invalid method", False),
+            (405, {**headers, "Allow": "POST, GET"}, body, False),
+            (405, {**headers, "Content-Type": "text/html"}, body, False),
+            (405, {**headers, "Cache-Control": "no-cache"}, body, False),
+        ]
+        for status, actual_headers, actual_body, ok in cases:
+            with self.subTest(status=status, headers=actual_headers, body=actual_body):
+                report = self.probe(item, Response(status, actual_body, actual_headers))
+                self.assertEqual(report["ok"], ok)
+                self.assertNotIn("sha256", report)
+
     def test_range_requires_206_and_does_not_download_the_whole_movie(self):
         prefix = b"\x00\x00\x00\x20ftyp" + b"\x00" * 24
         item = {
@@ -158,6 +179,31 @@ class HTTPResultTests(unittest.TestCase):
         self.assertTrue(self.probe(private, Response(403, b"Forbidden"))["ok"])
         retired = {"kind": "retired", "path": "/retired/", "url": "https://crenex.io/retired/"}
         self.assertFalse(self.probe(retired, Response(403, b"Forbidden"))["ok"])
+
+
+class DemoManifestTests(unittest.TestCase):
+    def test_only_the_declared_php_endpoint_is_probed_by_behavior(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder)
+            endpoint = bundle / guard.DEMO_ENDPOINT
+            endpoint.parent.mkdir()
+            (bundle / "index.html").write_text("<title>Demo</title>")
+            for index in range(6):
+                (bundle / f"{index}.mp4").write_bytes(b"ftyp")
+                (bundle / f"{index}.vtt").write_text("WEBVTT")
+            with self.assertRaisesRegex(ValueError, "Missing or nonregular"):
+                guard.build_manifest(bundle, guard.ORIGIN)
+            endpoint.write_text("<?php")
+            static_path = endpoint.parent / "status.txt"
+            static_path.write_text("static")
+            resources = guard.build_manifest(bundle, guard.ORIGIN)["resources"]
+            self.assertIn({"kind": "demo_endpoint", "path": guard.DEMO_ENDPOINT,
+                           "url": guard.ORIGIN + "/" + guard.DEMO_ENDPOINT}, resources)
+            self.assertTrue(any(r["kind"] == "hash" and r["path"] == "api/status.txt" for r in resources))
+            self.assertFalse(any("sha256" in r for r in resources if r["path"] == guard.DEMO_ENDPOINT))
+            (endpoint.parent / "another.PHP").write_text("<?php")
+            with self.assertRaisesRegex(ValueError, "Undeclared PHP"):
+                guard.build_manifest(bundle, guard.ORIGIN)
 
 
 if __name__ == "__main__":
