@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // Public marketing form only. Private leads survive a replacement of public_html.
+if (PHP_SAPI !== 'cli') { ini_set('display_errors', '0'); }
 const SALES_MAILBOX = 'gaston@crenex.io';
 const WEBSITE_MAILBOX = 'website@crenex.io';
 const OPERATIONS = ['specialty-leasing', 'data-centres', 'gpu-infrastructure', 'coworking', 'marinas', 'other'];
@@ -225,19 +226,20 @@ function notifySales(string $root, string $id, bool $retry = false): void {
 }
 
 // Owner-only recovery: the hosting account can read the JSON in the private requests directory.
+// php api/demo-request.php list                             # reconcile receipts against the mailbox
 // php api/demo-request.php pending                          # references needing attention
 // php api/demo-request.php retry <32-character-reference>   # retry only a pending or rejected handoff
 // A "sending" status after interruption needs a mail-log check before any manual resend.
 if (PHP_SAPI === 'cli') {
     try {
         $op = $argv[1] ?? '';
-        if ($op !== 'pending' && $op !== 'retry') { fwrite(STDERR, "Usage: php demo-request.php pending | retry REFERENCE\n"); exit(2); }
+        if (!in_array($op, ['list', 'pending', 'retry'], true)) { fwrite(STDERR, "Usage: php demo-request.php list | pending | retry REFERENCE\n"); exit(2); }
         $root = storageRoot();
-        if ($op === 'pending') {
+        if ($op !== 'retry') {
             foreach (new DirectoryIterator($root . '/requests') as $file) {
                 if ($file->getExtension() !== 'json') { continue; }
                 $item = readRecord($file->getPathname());
-                if ($item['notification']['status'] !== 'accepted_by_mail_transport') {
+                if ($op === 'list' || $item['notification']['status'] !== 'accepted_by_mail_transport') {
                     echo $item['received_utc'], ' ', $item['reference'], ' ', $item['notification']['status'], "\n";
                 }
             }
